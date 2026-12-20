@@ -25,3 +25,5 @@ Sem o último argumento, o ensaio limita-se a objetos de PSI, ZRAM e F2FS. O mod
 ## Artefato experimental
 
 A [execução em 18c6696](https://github.com/taldoshawn/ReignOS/actions/runs/50579333896) concluiu a compilação Image e modules. A Image descompactada é ARM64 little-endian com páginas de 4 KiB e versão 5.4.302-moto-gd38029118fc8. SHA-256 db3e16df0260956391ee987b5205f33a709414fce345b28cec27ddbbde13a9d1. A compilação independente não atesta compatibilidade com módulos de uma nightly existente. O ensaio preserva a lista compilada e Module.symvers. A próxima compilação de integração precisa dos próprios módulos, verificação de ABI e integração com ramdisk e vendor.
+
+Com o artefato extraído em out/ker e o sync mínimo concluído, execute `python3 scripts/kernel_report.py out/ker ../android-check/device/motorola/fogos`. A ferramenta confere os hashes das duas listas oficiais, nomes, formato do cabeçalho e estrutura de Module.symvers. A execução inicial retornou 60 módulos, sete de recovery, 14.237 símbolos exportados e CRC de module_layout 0x46c76767. Isso não autentica o arquivo nem verifica as dependências internas de cada .ko.

@@ -20,3 +20,10 @@ class KernelTest(unittest.TestCase):
             kernel.check_config("# Linux/x86 5.4.302 Kernel Configuration\n")
         with self.assertRaises(ValueError):
             kernel.verified(b"modified", "0" * 64, "config")
+
+    def test_module_inventory(self):
+        from scripts.kernel_report import names
+        self.assertEqual(names("zram.ko\nwlan.ko\n"), {"zram.ko", "wlan.ko"})
+        for text in ["", "zram.ko\nzram.ko", "../other.ko", "kernel.o"]:
+            with self.assertRaises(ValueError):
+                names(text)
