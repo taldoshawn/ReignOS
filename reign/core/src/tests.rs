@@ -191,3 +191,40 @@ fn frames_reject_incomplete_input_and_keep_missing_deadline_null() {
     let summary = frames::analyze(log.as_bytes()).unwrap();
     assert!(summary.contains("\"finished_after_deadline\":null"));
 }
+
+#[test]
+fn frames_exclude_impossible_duration_without_hiding_slow_frames() {
+    // The API 35 launcher dump contained a corrupted completion timestamp.
+    let log = "Uptime: 61011 Realtime: 61011\n---PROFILEDATA---\n\
+               Flags,IntendedVsync,FrameCompleted,FrameDeadline\n\
+               0,52762549892,72904454231818944,52779216558\n\
+               0,1000000000,12000000000,1016000000\n\
+               0,61010999999,61014999999,61015999999\n---PROFILEDATA---\n";
+    let summary = frames::analyze(log.as_bytes()).unwrap();
+    for field in [
+        "\"frames\":2,",
+        "\"excluded\":1,",
+        "\"beyond_uptime\":1,",
+        "\"with_deadline\":2,",
+        "\"finished_after_deadline\":1,",
+        "\"p95_ms\":11000,",
+    ] {
+        assert!(summary.contains(field), "{summary}");
+    }
+}
+
+#[test]
+fn frames_check_optional_uptime_without_overflow() {
+    let section =
+        "---PROFILEDATA---\nFlags,IntendedVsync,FrameCompleted\n0,3,4000005\n---PROFILEDATA---\n";
+    assert!(frames::analyze(format!("Uptime: 1\n{section}").as_bytes()).is_err());
+    for header in ["", "Uptime: invalid", "Uptime: 9223372036854775807"] {
+        let log = format!("Uptime: 1\n{section}{header}\n{section}");
+        if header.is_empty() {
+            assert!(frames::analyze(log.as_bytes()).is_err());
+        } else {
+            let summary = frames::analyze(log.as_bytes()).unwrap();
+            assert!(summary.contains("\"beyond_uptime\":1,"));
+        }
+    }
+}

@@ -17,6 +17,8 @@ pub fn analyze(input: impl Read) -> io::Result<String> {
     }
     let mut durations = Vec::new();
     let (mut rejected, mut deadlines, mut late) = (0u32, 0u32, 0u32);
+    let mut uptime_ns = None;
+    let mut beyond_uptime = 0u32;
     let mut section = false;
     let mut columns = None;
     for line in raw.lines().map(str::trim) {
@@ -25,7 +27,22 @@ pub fn analyze(input: impl Read) -> io::Result<String> {
             columns = None;
             continue;
         }
-        if !section || line.is_empty() {
+        // gfxinfo reports milliseconds, HWUI timestamps are nanoseconds. A
+        // duration cannot exceed the entire uptime. Do not cap slow frames
+        // by refresh rate or compare absolute end times to the dump start.
+        if !section {
+            if let Some(header) = line.strip_prefix("Uptime:") {
+                uptime_ns = header
+                    .split_whitespace()
+                    .next()
+                    .and_then(|s| s.parse::<i64>().ok())
+                    .filter(|&ms| ms > 0)
+                    .and_then(|ms| ms.checked_add(1))
+                    .and_then(|ms| ms.checked_mul(1_000_000));
+            }
+            continue;
+        }
+        if line.is_empty() {
             continue;
         }
         let fields: Vec<_> = line.split(',').take(96).map(str::trim).collect();
@@ -49,6 +66,11 @@ pub fn analyze(input: impl Read) -> io::Result<String> {
             rejected += 1;
             continue;
         }
+        if uptime_ns.is_some_and(|bound| finish - begin > bound) {
+            rejected += 1;
+            beyond_uptime += 1;
+            continue;
+        }
         if let Some(limit) = deadline
             .and_then(read)
             .filter(|v| *v > begin && *v != i64::MAX)
@@ -66,6 +88,7 @@ pub fn analyze(input: impl Read) -> io::Result<String> {
     let mut out = Record(String::from("{\"schema\":1,\"source\":\"hwui\""));
     out.add("frames", Some(n));
     out.add("excluded", Some(rejected));
+    out.add("beyond_uptime", Some(beyond_uptime));
     out.add("with_deadline", Some(deadlines));
     out.add("finished_after_deadline", (deadlines != 0).then_some(late));
     for (key, p) in [("p50_ms", 50), ("p95_ms", 95), ("p99_ms", 99)] {
