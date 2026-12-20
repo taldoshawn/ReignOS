@@ -40,6 +40,18 @@ fi
     # Ignore a previous Android shell and never auto-select its last product.
     unset TOP ANDROID_BUILD_TOP TARGET_PRODUCT TARGET_RELEASE TARGET_BUILD_VARIANT LINEAGE_BUILD
     export USE_LEFTOVERS=0
+    # Opt-in for this build only. The LineageOS prebuilt must match the installed file.
+    case "${REIGN_BOOT_ANIMATION:-0}" in
+        0) unset TARGET_BOOTANIMATION ;;
+        1)
+            mkdir -p vendor/reign/out || exit 1
+            animation_dir=$(mktemp -d vendor/reign/out/boot.XXXXXXXX) || exit 1
+            export TARGET_BOOTANIMATION="$animation_dir/bootanimation.zip"
+            java -Djava.awt.headless=true "$reign_scripts/BootAnimation.java" "$TARGET_BOOTANIMATION" || exit 1
+            sha256sum "$TARGET_BOOTANIMATION" > "$reign_evidence/animation.sha256" || exit 1
+            ;;
+        *) echo 'REIGN_BOOT_ANIMATION aceita somente 0 ou 1.' >&2; exit 2 ;;
+    esac
     # shellcheck disable=SC1091
     source build/envsetup.sh || exit 1
     [[ "$ANDROID_BUILD_TOP" == "${reign_dir%/vendor/reign}" ]] || exit 1
@@ -65,6 +77,10 @@ fi
     fi
     m ReignLauncher ReignMonitor reignctl || exit 1
     m || exit 1
+    if [[ ${REIGN_BOOT_ANIMATION:-0} == 1 ]]; then
+        cmp "$animation_dir/bootanimation.zip" "$ANDROID_PRODUCT_OUT/product/media/bootanimation.zip" || exit 1
+        sha256sum -c "$reign_evidence/animation.sha256" || exit 1
+    fi
     m target-files-package || exit 1
     ANDROID_HOME="$reign_sdk" bash "$reign_scripts/check-product-out.sh" "$ANDROID_PRODUCT_OUT" "$reign_arch" || exit 1
     if [[ $reign_device == fogos ]]; then
