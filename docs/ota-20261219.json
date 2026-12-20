@@ -1,0 +1,50 @@
+{
+  "file": "lineage-24.0-20261219-nightly-fogos-signed.zip",
+  "sha256": "60998f3c82ebd507d75e0e608d28296478232a7f3a8f9e0ae52a2dcda0590305",
+  "lineage_signature_verified": true,
+  "post_sdk": "37",
+  "patch": "2026-12-01",
+  "snapshots": true,
+  "dynamic": {
+    "mot_dp_group": [
+      "product",
+      "system",
+      "system_ext",
+      "vendor"
+    ]
+  },
+  "partitions": {
+    "abl": 1048576,
+    "bluetooth": 1048576,
+    "boot": 100663296,
+    "devcfg": 131072,
+    "dsp": 33554432,
+    "dtbo": 25165824,
+    "fsg": 29949952,
+    "hyp": 8388608,
+    "keymaster": 524288,
+    "logo": 7098368,
+    "modem": 414187520,
+    "product": 1783357440,
+    "prov": 262144,
+    "qupfw": 81920,
+    "rpm": 524288,
+    "storsec": 131072,
+    "system": 1179168768,
+    "system_ext": 609525760,
+    "tz": 4194304,
+    "uefisecapp": 2097152,
+    "vbmeta": 8192,
+    "vbmeta_system": 4096,
+    "vendor": 809979904,
+    "vendor_boot": 100663296,
+    "xbl": 5242880,
+    "xbl_config": 262144
+  },
+  "images_verified": [
+    "boot",
+    "dtbo",
+    "vbmeta",
+    "vendor_boot"
+  ]
+}

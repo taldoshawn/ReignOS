@@ -1,0 +1,41 @@
+{
+  "source": "https://download.lineageos.org/api/v2/devices/fogos/builds",
+  "date": "2026-12-19",
+  "files": {
+    "lineage-24.0-20261219-nightly-fogos-signed.zip": {
+      "sha256": "60998f3c82ebd507d75e0e608d28296478232a7f3a8f9e0ae52a2dcda0590305",
+      "size": 1291326214,
+      "url": "https://mirrorbits.lineageos.org/full/fogos/20261219/lineage-24.0-20261219-nightly-fogos-signed.zip"
+    },
+    "boot.img": {
+      "sha256": "0345fa69ba702fa3f6be9a14858d2688fa36d256edcdddf97c542218235102d5",
+      "size": 100663296,
+      "url": "https://mirrorbits.lineageos.org/full/fogos/20261219/boot.img"
+    },
+    "dtbo.img": {
+      "sha256": "20fb86e94954fa0274e7b4e51448a7b792231438592dd1fa83ee5744044a3249",
+      "size": 25165824,
+      "url": "https://mirrorbits.lineageos.org/full/fogos/20261219/dtbo.img"
+    },
+    "super_empty.img": {
+      "sha256": "8ef65ced3c18604e6d198839be9744ae0330776363d9ceeb3963beefb8bf4301",
+      "size": 4976,
+      "url": "https://mirrorbits.lineageos.org/full/fogos/20261219/super_empty.img"
+    },
+    "vbmeta.img": {
+      "sha256": "21d403826db68bcd1a6aa45f453b1d3e5ff66123ac172176cf0cb79a67de0f62",
+      "size": 8192,
+      "url": "https://mirrorbits.lineageos.org/full/fogos/20261219/vbmeta.img"
+    },
+    "vendor_boot.img": {
+      "sha256": "7ef7adafdd863f894eba09768da30019053a3f477e25ad2f9f672846614a6586",
+      "size": 100663296,
+      "url": "https://mirrorbits.lineageos.org/full/fogos/20261219/vendor_boot.img"
+    },
+    "build-manifest.xml": {
+      "sha256": "df97041d2e0db9d310f38eaf36737084fb099b048d5a972cb77dcbf27881475f",
+      "size": 305893,
+      "url": "https://mirrorbits.lineageos.org/full/fogos/20261219/build-manifest.xml"
+    }
+  }
+}

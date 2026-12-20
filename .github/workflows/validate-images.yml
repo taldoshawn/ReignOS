@@ -1,0 +1,37 @@
+name: Conferir OTA oficial de referência
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ota-fogos
+  cancel-in-progress: false
+jobs:
+  reference:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Validar assinatura, payload e imagens de referência
+        run: |
+          python3.12 -m venv out/env
+          out/env/bin/pip install --only-binary=:all: --require-hashes -r reign/updater/requirements.txt
+          set -o pipefail
+          out/env/bin/python scripts/ota.py --extract | tee out/official.json
+          test -s out/official.json
+      - name: Comparar política AVB com o bloqueio conhecido
+        run: |
+          rc=0
+          python3 scripts/audit.py --vbmeta out/ota/vbmeta.img > out/avb.json || rc=$?
+          cat out/avb.json
+          test "$rc" = 1
+          jq -e '.flags == 3 and .issues == ["flags AVB não nulas"]' out/avb.json
+          echo "::warning::Referência LineageOS com flags AVB 3. Instalação bloqueada pelo perfil ReignOS."
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: relatorio-ota-fogos-${{ github.run_id }}-${{ github.run_attempt }}
+          path: out/*.json
+          if-no-files-found: error
+          retention-days: 5
