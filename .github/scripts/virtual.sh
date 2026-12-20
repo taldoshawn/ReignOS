@@ -24,7 +24,7 @@ echo no | avdmanager create avd -n "$avd" -k "$image" -d pixel_6
 emu() { timeout 60 adb -s emulator-5554 "$@"; }
 adb start-server
 emulator -avd "$avd" -port 5554 -no-snapshot -no-window -no-audio -no-boot-anim \
-    -gpu "$gpu" -accel on -memory 3072 -cores 2 >"$RUNNER_TEMP/avd.log" 2>&1 &
+    -gpu "$gpu" -accel on -partition-size 6144 -memory 3072 -cores 2 >"$RUNNER_TEMP/avd.log" 2>&1 &
 pid=$!
 trap 'kill "$pid" 2>/dev/null || true' EXIT
 for _ in {1..120}; do
@@ -46,6 +46,7 @@ emu shell getprop ro.hardware.egl
 server=$(emu shell pidof system_server)
 test -n "$server"
 emu shell getprop ro.build.fingerprint
+emu shell df -h /data
 for app in ReignLauncher ReignMonitor; do
     emu install "out/apps/$app.apk"
 done
