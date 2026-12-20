@@ -1,0 +1,21 @@
+// Imported locally and kept byte-for-byte identical to the verified upstream packages.
+android_app_import {
+    name: "ReignLineageCalculator",
+    apk: "ExactCalculator.apk",
+    preprocessed: true,
+    product_specific: true,
+    overrides: ["ExactCalculator", "Calculator"],
+}
+
+android_app_import {
+    name: "ReignLineageClock",
+    apk: "DeskClock.apk",
+    preprocessed: true,
+    product_specific: true,
+    overrides: ["DeskClock", "AlarmClock"],
+    optional_uses_libs: ["androidx.window.extensions", "androidx.window.sidecar"],
+    required: [
+        "com.android.deskclock_allowlist",
+        "com.android.deskclock_default-permissions",
+    ],
+}
