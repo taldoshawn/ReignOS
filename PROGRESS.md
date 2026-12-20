@@ -1,5 +1,13 @@
 # Estado do ReignOS
 
+## Prévia 2 · 20/12/2026
+
+Revisão técnica [aa076c2](https://github.com/taldoshawn/ReignOS/commit/aa076c2a5a22485bc6653e8882be5e40376768f3) do [PR 2](https://github.com/taldoshawn/ReignOS/pull/2). Componentes [50657150199](https://github.com/taldoshawn/ReignOS/actions/runs/50657150199) e AVD 35 [50657275949](https://github.com/taldoshawn/ReignOS/actions/runs/50657275949) aprovados. A verificação das fontes [50655413219](https://github.com/taldoshawn/ReignOS/actions/runs/50655413219) passou em [2cdc401](https://github.com/taldoshawn/ReignOS/commit/2cdc40102a602cae4ce4f1c5a71627146c6e8a91), com os mesmos patches e referências.
+
+A nova interface inclui a HOME, o Monitor, a Central e a gestão local de recusas. As fontes incluem um patch do Settings. O teste em AVD usa aplicativos avulsos. Na tela inicial Reign, as medianas foram 2,803 GB disponíveis, 1,200 GB livres e 1,308 GB indisponíveis. Veja [metodologia e limites](docs/BENCHMARKS.md) e [evidências](docs/TEST_RESULTS.md).
+
+## Estado dos componentes
+
 **Experimental, sem imagem instalável.** Main iniciada em 2b6f5b8. Desenvolvimento local no Cloud e no GitHub Actions gratuito. A sessão não acessou o telefone e não publicou releases.
 
 | Componente | Maior evidência atingida |
@@ -9,8 +17,8 @@
 | Reign Core | Compilado em três alvos. Testes automáticos no Linux e execução virtual Android x86_64. Sem execução física ARM64. |
 | Launcher e Monitor | APKs compilados e abertos em AVD Android 15 e 17. Fluxo de busca aprovado na API 35. |
 | OTA | Autenticação, inspeção e extração da referência oficial testadas. Sem OTA própria. |
-| Segurança | Root ausente. Sem validação física de SELinux, chaves, dados, rollback ou recuperação. |
-| Demais funções | Planejadas ou investigadas. Ver ROADMAP.md. Nenhum ganho de memória ou bateria no fogos foi demonstrado. |
+| Segurança | Reign Root com política local de negação. Elevação ausente. Sem validação física de SELinux, chaves, dados, rollback ou recuperação. |
+| Demais funções | Central de controle no Launcher e patch das Opções do desenvolvedor. Outras funções em investigação. Ver ROADMAP.md. Nenhum ganho de memória ou bateria no fogos foi demonstrado. |
 
 Veja [resultados](docs/TEST_RESULTS.md), [limitações](docs/KNOWN_ISSUES.md) e [continuidade](docs/SESSION_HANDOFF.md).
 

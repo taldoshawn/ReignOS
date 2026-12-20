@@ -1,5 +1,15 @@
 # Alterações sem lançamento
 
+## Prévia 2 · 0.3.0-dev · 20/12/2026
+
+- Nova tela inicial com dock de quatro posições, arte vetorial, gestos, temas, ícones opcionais e controle de movimento. O limite do cache de ícones passou de 4 para 1,5 MiB.
+- Central de controle com volume de mídia, brilho da janela e atalhos para painéis Android. Monitor com cartões interativos, histórico e leitura sob demanda.
+- Reign Root com inspeção de pacotes, bloqueios locais, histórico limitado e integração protegida às Opções do desenvolvedor via patch. Sem elevação.
+- Animação de abertura opcional com coroa e nome vetoriais. O gerador produz os quadros em Java e o teste confere o recurso de produto.
+- Coleta de memória em Rust e fluxo no AVD 35 para avaliar processos e RAM disponível em oito estados. [Guia da prévia](docs/PREVIEW-2.md).
+
+## Histórico
+
 - Base lineage-24.0 congelada, validação de dependências e patches reversíveis para fogos e Cuttlefish.
 - Reign Launcher e Monitor compilados com chave de teste temporária. Corrigido toque em itens reciclados.
 - Reign Core em Rust para Linux e Android, séries JSONL, comparador e análise de quadros HWUI.
