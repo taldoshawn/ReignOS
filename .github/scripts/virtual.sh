@@ -8,7 +8,7 @@ export ANDROID_AVD_HOME="$RUNNER_TEMP/avds"
 mkdir -p "$ANDROID_AVD_HOME" out/virtual
 case "$REIGN_API" in
     35) platform=android-35; rev=2 ;;
-    37) platform=android-37.0; rev=6 ;;
+    37) platform=android-37.2; rev=8 ;;
     *) exit 2 ;;
 esac
 image="system-images;$platform;default;x86_64"
@@ -76,3 +76,7 @@ emu shell chmod 700 "$cli"
 emu shell "$cli" snapshot | tee "$RUNNER_TEMP/snapshot.json"
 jq -e '.schema == 1 and (.mem_total_kib | type == "number") and .mem_total_kib > 0' "$RUNNER_TEMP/snapshot.json"
 python3 packages/apps/ReignLauncher/tests/virtual.py
+for dump in out/virtual/*.frames; do
+    emu shell -T "$cli" frames < "$dump" | tee "$dump.json"
+    jq -e '.source == "hwui" and .frames > 0' "$dump.json"
+done

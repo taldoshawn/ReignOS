@@ -12,7 +12,9 @@ use std::{
     time::{Duration, Instant, SystemTime, UNIX_EPOCH},
 };
 
-const HELP: &str = "reignctl snapshot | sample COUNT INTERVAL_MS | --help
+mod frames;
+
+const HELP: &str = "reignctl snapshot | sample COUNT INTERVAL_MS | frames < gfxinfo.txt | --help
 Read-only JSON Lines. COUNT: 1..3600, INTERVAL_MS: 250..60000.
 Unavailable optional measurements are null.";
 const LIMIT: u64 = 64 * 1024;
@@ -178,12 +180,14 @@ fn snapshot() -> io::Result<String> {
 #[derive(Debug, PartialEq)]
 enum Action {
     Help,
+    Frames,
     Sample(u32, u64),
 }
 
 fn parse(args: &[String]) -> Option<Action> {
     match args {
         [a] if a == "--help" || a == "-h" => Some(Action::Help),
+        [a] if a == "frames" => Some(Action::Frames),
         [a] if a == "snapshot" => Some(Action::Sample(1, 0)),
         [a, count, interval] if a == "sample" => {
             let count = count.parse().ok()?;
@@ -198,6 +202,7 @@ fn parse(args: &[String]) -> Option<Action> {
 fn run(action: Action) -> io::Result<()> {
     let mut stdout = io::stdout().lock();
     match action {
+        Action::Frames => writeln!(stdout, "{}", frames::analyze(io::stdin().lock())?)?,
         Action::Help => writeln!(stdout, "{HELP}")?,
         Action::Sample(n, interval) => {
             for i in 0..n {
@@ -227,7 +232,7 @@ fn main() -> ExitCode {
         Ok(()) => ExitCode::SUCCESS,
         Err(e) if e.kind() == io::ErrorKind::BrokenPipe => ExitCode::SUCCESS,
         Err(e) => {
-            eprintln!("reignctl: memory snapshot or output failed: {e}");
+            eprintln!("reignctl: diagnostic failed: {e}");
             ExitCode::FAILURE
         }
     }

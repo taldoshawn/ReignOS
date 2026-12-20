@@ -90,3 +90,28 @@ fn sample_bounds() {
     );
     assert!(parse(&["snapshot".into(), "extra".into()]).is_none());
 }
+
+#[test]
+fn frames_exclude_special_and_broken_rows() {
+    let log = b"header\n---PROFILEDATA---\nFlags,FrameDeadline,FrameCompleted,IntendedVsync,\n0,9000000,8000000,1000000,\n0,18000000,20000000,10000000,\n0,12,5,5,\n1,12,15,10,\n---PROFILEDATA---\n";
+    let summary = frames::analyze(&log[..]).unwrap();
+    for expected in [
+        "\"frames\":2",
+        "\"excluded\":2",
+        "\"finished_after_deadline\":1",
+        "\"p50_ms\":7,",
+        "\"p95_ms\":10,",
+    ] {
+        assert!(summary.contains(expected), "{summary}");
+    }
+}
+
+#[test]
+fn frames_reject_incomplete_input_and_keep_missing_deadline_null() {
+    let log = "---PROFILEDATA---\nFlags,IntendedVsync,FrameCompleted\n0,3,5\n";
+    assert!(frames::analyze(log.as_bytes()).is_err());
+    assert!(frames::analyze(b"nothing".as_slice()).is_err());
+    let log = format!("{log}---PROFILEDATA---\n");
+    let summary = frames::analyze(log.as_bytes()).unwrap();
+    assert!(summary.contains("\"finished_after_deadline\":null"));
+}
