@@ -1,11 +1,12 @@
 --- a/BoardConfig.mk
 +++ b/BoardConfig.mk
-@@ -4,6 +4,16 @@
+@@ -4,6 +4,17 @@
  #
  
  DEVICE_PATH := device/motorola/fogos
 +
 +# Require an explicit signing configuration before the common AVB rules.
++-include vendor/reign-local/avb.mk
 +WITH_AVB := true
 +ifeq ($(strip $(AVB_CUSTOM_KEY_PATH)),)
 +$(error ReignOS requires a dedicated AVB_CUSTOM_KEY_PATH)
@@ -17,7 +18,7 @@
  
  # Inherit from motorola sm6375-common
  include device/motorola/sm6375-common/BoardConfigCommon.mk
-@@ -55,3 +65,5 @@
+@@ -55,3 +66,5 @@
  
  # inherit from the proprietary version
  include vendor/motorola/fogos/BoardConfigVendor.mk
