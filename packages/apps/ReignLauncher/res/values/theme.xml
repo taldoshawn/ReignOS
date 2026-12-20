@@ -1,0 +1,24 @@
+<resources>
+    <color name="backdrop">#0D0F12</color>
+    <color name="surface">#191D22</color>
+    <color name="accent">#C6F887</color>
+    <color name="primary">#F4F6F7</color>
+    <color name="secondary">#A4ADB7</color>
+    <style name="ReignTheme" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/backdrop</item>
+        <item name="android:statusBarColor">@color/backdrop</item>
+        <item name="android:navigationBarColor">@color/backdrop</item>
+        <item name="android:colorAccent">@color/accent</item>
+        <item name="android:colorBackground">@color/backdrop</item>
+        <item name="android:textColorPrimary">@color/primary</item>
+        <item name="android:textColorSecondary">@color/secondary</item>
+        <item name="android:fontFamily">sans-serif</item>
+    </style>
+    <style name="ToolButton" parent="android:style/Widget.Material.ImageButton">
+        <item name="android:layout_width">48dp</item>
+        <item name="android:layout_height">48dp</item>
+        <item name="android:padding">12dp</item>
+        <item name="android:background">?android:attr/selectableItemBackgroundBorderless</item>
+        <item name="android:tint">@color/primary</item>
+    </style>
+</resources>
