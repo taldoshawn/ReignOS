@@ -22,3 +22,5 @@ CI 50635441122 aprovada. Implementado scripts/module_abi.py com quatro testes un
 - CI [50635585790](https://github.com/taldoshawn/ReignOS/actions/runs/50635585790) aprovada em a20f435. Em 83c6dd5 iniciados [AVD 50635655500](https://github.com/taldoshawn/ReignOS/actions/runs/50635655500) e [CI 50635655068](https://github.com/taldoshawn/ReignOS/actions/runs/50635655068). Testar GLDMA e GLDMA2 desativados somente no AVD 37, exigir estabilidade do PID do system_server e ausência de aborto.
 
 A verificação local de produtos passou nas revisões fixadas, incluindo aplicação, inspeção e reversão com git diff limpo nos dois modos. CI 50635655068 aprovada.
+
+Passaram [integração 50635832390](https://github.com/taldoshawn/ReignOS/actions/runs/50635832390) e [CI 50635832044](https://github.com/taldoshawn/ReignOS/actions/runs/50635832044) em 889df6b. AVD 50635655500 falhou novamente. Ver KNOWN_ISSUES.md.
