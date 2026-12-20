@@ -1,0 +1,70 @@
+"""Functional smoke test for the dedicated disposable AVD created in virtual.sh."""
+
+import os
+import re
+import subprocess
+import time
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+
+def adb(*args):
+    return subprocess.check_output(["adb", "-s", "emulator-5554", *args], timeout=25)
+
+
+def shell(*args):
+    return adb("shell", *args).decode().strip()
+
+
+def verify_device():
+    if os.getenv("GITHUB_ACTIONS") != "true" or os.getenv("RUNNER_ENVIRONMENT") != "github-hosted":
+        raise SystemExit("Exige runner GitHub hospedado")
+    avd = "reign_" + os.environ["GITHUB_RUN_ID"] + "_" + os.environ["GITHUB_RUN_ATTEMPT"]
+    if (shell("getprop", "ro.kernel.qemu") != "1"
+            or adb("emu", "avd", "name").decode().splitlines()[0] != avd):
+        raise SystemExit("AVD de CI não identificado")
+
+
+def find(resource, value=None):
+    path = "/data/local/tmp/reign-launcher.xml"
+    for _ in range(4):
+        shell("rm", "-f", path)
+        if "dumped" not in shell("uiautomator", "dump", path).lower():
+            continue
+        document = ET.fromstring(adb("exec-out", "cat", path))
+        for node in document.iter("node"):
+            if node.get("resource-id") != "org.reignos.launcher:id/" + resource:
+                continue
+            if value is None or node.get("text") == value:
+                return node
+    raise RuntimeError(f"Elemento ausente: {resource} {value or ''}")
+
+
+def tap(node):
+    x1, y1, x2, y2 = map(int, re.findall(r"\d+", node.get("bounds")))
+    if x2 <= x1 or y2 <= y1:
+        raise RuntimeError("Alvo sem área visível")
+    shell("input", "tap", str((x1 + x2) // 2), str((y1 + y2) // 2))
+    time.sleep(0.6)
+
+
+def main():
+    verify_device()
+    tap(find("mode"))
+    find("more")
+    tap(find("search"))
+    shell("input", "text", "org.reignos.monitor")
+    find("count", "1")
+    result = find("name", "Reign Monitor")
+    Path("out/virtual/ReignLauncherSearch.png").write_bytes(adb("exec-out", "screencap", "-p"))
+    tap(result)
+    for _ in range(15):
+        if re.search(r"mCurrentFocus=.*org\.reignos\.monitor/", shell("dumpsys", "window", "displays")):
+            print("ReignLauncher: list, package search and opening Reign Monitor passed")
+            return
+        time.sleep(0.4)
+    raise RuntimeError("O Monitor não recebeu foco")
+
+
+if __name__ == "__main__":
+    main()

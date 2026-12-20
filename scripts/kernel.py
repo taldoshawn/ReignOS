@@ -56,13 +56,17 @@ def check_config(text, baseline=None):
         raise ValueError("Esperado .config gerado para Linux/arm64 5.4.302")
     config = parse_config(text)
     fragment = parse_config((ROOT / "kernel/reign-fogos.config").read_text())
-    fragment.pop("KSU")  # Upstream without KSU drops this symbol in olddefconfig.
+    if fragment.pop("KSU", None) != "n":
+        raise ValueError("O fragmento deve desativar KSU")
+    require(fragment, {"SECURITY_DMESG_RESTRICT": "y", "SECURITY_SELINUX": "y",
+                       "SECURITY_SELINUX_DISABLE": "n", "SECURITY_SELINUX_BOOTPARAM": "n",
+                       "PSI": "y", "PSI_DEFAULT_DISABLED": "n", "CFI_PERMISSIVE": "n"})
     require(config, {**dict.fromkeys(BUILTIN, "y"), **dict.fromkeys(MODULES, "m"),
                      **fragment, "ARM64": "y", "ARM64_4K_PAGES": "y", "SWAP": "y"})
     if baseline is not None:
         before = parse_config(baseline)
         changed = sorted(k for k in before.keys() | config.keys() if before.get(k) != config.get(k))
-        if changed != ["SECURITY_DMESG_RESTRICT"] or before.get(changed[0]) != "n":
+        if changed != ["SECURITY_DMESG_RESTRICT"] or before.get("SECURITY_DMESG_RESTRICT") != "n":
             raise ValueError(f"Diferenças inesperadas da configuração LineageOS: {changed}")
     return {"result": "config-checked", "symbols": len(config),
             "config_sha256": hashlib.sha256(text.encode()).hexdigest()}
@@ -77,6 +81,27 @@ def verified(data, expected, path):
     if hashlib.sha256(data).hexdigest() != expected:
         raise ValueError(f"SHA-256 divergente: {path}")
     return data.decode("utf-8")
+
+
+def check_hardware(inputs):
+    common = "device/motorola/sm6375-common/"
+    fogos = "device/motorola/fogos/"
+    board = inputs[common + "BoardConfigCommon.mk"].splitlines()
+    device = inputs[fogos + "BoardConfig.mk"].splitlines()
+    if ("TARGET_KERNEL_SOURCE := " + KERNEL not in board
+            or "TARGET_KERNEL_CONFIG := " + " ".join(TARGETS[:2]) not in board
+            or "TARGET_KERNEL_CONFIG += " + TARGETS[2] not in device):
+        raise ValueError("Os alvos não correspondem aos BoardConfigs do fogos")
+    loaded = set(inputs[fogos + "modules.load"].splitlines())
+    recovery = set(inputs[fogos + "modules.load.recovery"].splitlines())
+    if not recovery <= loaded or not {"zram.ko", "fs1815_dlkm.ko", "wlan.ko"} <= loaded:
+        raise ValueError("Lista de módulos incompleta")
+    for name in ("mmi-smbcharger-iio", "qpnp_adaptive_charge"):
+        block = "blocklist " + name.replace("-", "_")
+        if (name + ".ko" not in loaded or block not in inputs[fogos + "modules.blocklist"].splitlines()
+                or "/" + name + ".ko" not in inputs[fogos + "init/init.mmi.overlay.rc"]):
+            raise ValueError(f"Revisar sequência de carga do módulo {name}")
+    return {"module_list": len(loaded), "recovery_list": len(recovery)}
 
 
 def check_sources(kernel_src=None):
@@ -105,7 +130,8 @@ def check_sources(kernel_src=None):
     for target in TARGETS:
         cfg.update(parse_config(inputs[KERNEL + "/" + PREFIX + target]))
     require(cfg, {**dict.fromkeys(BUILTIN, "y"), **dict.fromkeys(MODULES, "m")})
-    return {"result": "inputs-checked", "kernel": pins[KERNEL][1], "files": len(inputs)}
+    hardware = check_hardware(inputs) if kernel_src is None else {}
+    return {"result": "inputs-checked", "kernel": pins[KERNEL][1], "files": len(inputs), **hardware}
 
 
 def main():

@@ -4,7 +4,7 @@ Em **Actions**, selecione o fluxo e **Run workflow** sobre a revisão a testar. 
 
 | Fluxo | Disparo | O que verifica |
 |---|---|---|
-| [Componentes](../.github/workflows/ci.yml) | push em main, pull request ou manual | Diagnóstico do runner, actionlint, auditoria, fontes locais, unittest, Rust host e Android ARM64, testes Java do Launcher, APKs de teste |
+| [Componentes](../.github/workflows/ci.yml) | push em main, pull request ou manual | Diagnóstico do runner, actionlint, ShellCheck, auditoria, fontes locais, unittest, Rust host e Android ARM64, testes Java do Launcher, APKs de teste |
 | [Conferir fontes](../.github/workflows/upstream-check.yml) | manual | Configuração do kernel e alterações nas referências externas fixadas. Investigar divergências antes de atualizar os pins. |
 | [Configuração do kernel](../.github/workflows/kernel-config.yml) | manual | Checkout raso da revisão do SM6375 e geração de configuração ARM64. A produção de boot.img e os testes físicos continuam separados. |
 | [Emulador](../.github/workflows/virtual.yml) | manual | KVM, AVD Android 35 x86_64, abertura, foco, PID, PNG e PSS/RSS por aplicativo, execução de reignctl Android x86_64 e leitura do JSON |
