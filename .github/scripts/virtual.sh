@@ -6,9 +6,12 @@ set -euo pipefail
 export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
 export ANDROID_AVD_HOME="$RUNNER_TEMP/avds"
 mkdir -p "$ANDROID_AVD_HOME" out/virtual
+graphics=()
 case "$REIGN_API" in
     35) platform=android-35; rev=2; gpu=swiftshader ;;
-    37) platform=android-37.2; rev=8; gpu=swiftshader ;;
+    37) platform=android-37.2; rev=8; gpu=swiftshader
+        # Avoid the ranchu color-buffer DMA assertion during task snapshots.
+        graphics=(-feature "-GLDMA,-GLDMA2") ;;
     *) exit 2 ;;
 esac
 image="system-images;$platform;default;x86_64"
@@ -23,7 +26,7 @@ echo no | avdmanager create avd -n "$avd" -k "$image" -d pixel_6
 emu() { timeout 60 adb -s emulator-5554 "$@"; }
 adb start-server
 emulator -avd "$avd" -port 5554 -no-snapshot -no-window -no-audio -no-boot-anim \
-    -gpu "$gpu" -accel on -memory 3072 -cores 2 >"$RUNNER_TEMP/avd.log" 2>&1 &
+    -gpu "$gpu" "${graphics[@]}" -accel on -memory 3072 -cores 2 >"$RUNNER_TEMP/avd.log" 2>&1 &
 pid=$!
 trap 'kill "$pid" 2>/dev/null || true' EXIT
 for _ in {1..120}; do
@@ -41,6 +44,8 @@ echo "SDK: $sdk"
 [[ "$sdk" == "$REIGN_API" ]]
 emu shell settings put system screen_off_timeout 600000
 emu shell wm dismiss-keyguard
+server=$(emu shell pidof system_server)
+test -n "$server"
 emu shell getprop ro.build.fingerprint
 for app in ReignLauncher ReignMonitor; do
     emu install "out/apps/$app.apk"
@@ -87,3 +92,11 @@ for dump in out/virtual/*.frames; do
     emu shell -T "$cli" frames < "$dump" | tee "$dump.json"
     jq -e '.source == "hwui" and .frames > 0' "$dump.json"
 done
+# A successful activity launch alone does not exclude a subsequent system crash.
+sleep 5
+test "$(emu shell pidof system_server)" = "$server"
+emu shell logcat -d -b crash > "$RUNNER_TEMP/crashes.txt"
+if grep -E 'hasReadColorBufferDma|FATAL EXCEPTION|Fatal signal|Abort message' "$RUNNER_TEMP/crashes.txt"; then
+    exit 1
+fi
+echo "Stable system_server throughout the test"
