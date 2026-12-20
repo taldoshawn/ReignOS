@@ -1,6 +1,12 @@
 package org.reignos.launcher;
 
 import android.app.Activity;
+import android.view.ViewGroup;
+import android.view.MotionEvent;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.graphics.drawable.Drawable;
+import android.graphics.drawable.GradientDrawable;
 import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
 import android.content.BroadcastReceiver;
@@ -66,6 +72,80 @@ public final class HomeActivity extends Activity {
     private TextView heading, count, empty;
     private AlertDialog dialog;
     private boolean isList;
+    private Horizon horizon;
+    private LinearLayout dock;
+    private final List<ImageView> slots = new ArrayList<>();
+    private float density;
+    private static final String OCEAN="ocean", ORIGINAL="original", DOCK="dock", MINIMAL="minimal", REDUCE="reduce";
+    private float downX, downY;
+    private boolean fromHeader;
+    private int dp(float value) { return Math.round(value * density); }
+    boolean original() { return prefs.getBoolean(ORIGINAL,false); }
+    private boolean reduced() { return prefs.getBoolean(REDUCE,false) || !android.animation.ValueAnimator.areAnimatorsEnabled(); }
+    void press(View tile) {
+        tile.setOnTouchListener((v,event) -> {
+            if (!reduced()) {
+                if (event.getActionMasked()==MotionEvent.ACTION_DOWN) v.animate().scaleX(.91f).scaleY(.91f).setDuration(88);
+                if (event.getActionMasked()==MotionEvent.ACTION_UP || event.getActionMasked()==MotionEvent.ACTION_CANCEL)
+                    v.animate().scaleX(1).scaleY(1).setDuration(145);
+            }
+            return false;
+        });
+    }
+    private void wallpaper() {
+        horizon = new Horizon(prefs.getBoolean(OCEAN,false));
+        findViewById(R.id.home).setBackground(horizon);
+    }
+    @Override public boolean dispatchTouchEvent(MotionEvent event) {
+        if (event.getActionMasked()==MotionEvent.ACTION_DOWN) {
+            downX=event.getX(); downY=event.getY();
+            fromHeader=downY<findViewById(R.id.brand_row).getBottom()+dp(24);
+        }
+        if (fromHeader && event.getActionMasked()==MotionEvent.ACTION_UP && !search.hasFocus()
+                && event.getY()-downY > dp(72) && Math.abs(event.getX()-downX)<dp(64)) {
+            MotionEvent cancel=MotionEvent.obtain(event);
+            cancel.setAction(MotionEvent.ACTION_CANCEL); super.dispatchTouchEvent(cancel); cancel.recycle();
+            start(new Intent(this,ControlActivity.class)); return true;
+        }
+        return super.dispatchTouchEvent(event);
+    }
+    private void setupBar() {
+        density = getResources().getDisplayMetrics().density;
+        wallpaper();
+        dock = findViewById(R.id.dock);
+        dock.setBackground(Horizon.glass(dp(33),true));
+        for(int i=0;i<4;i++) {
+            ImageView icon=new ImageView(this);
+            icon.setPadding(dp(2),dp(2),dp(2),dp(2));
+            dock.addView(icon,new LinearLayout.LayoutParams(0,dp(60),1));
+            slots.add(icon);
+            press(icon);
+        }
+        for(int id:new int[]{R.id.settings,R.id.mode,R.id.control,R.id.search_bar,R.id.games}) {
+            View button=findViewById(id);
+            button.setBackground(Horizon.glass(dp(26),false));
+            if (id!=R.id.search_bar) press(button);
+        }
+        ImageButton control=findViewById(R.id.control);
+        control.setImageDrawable(Horizon.tool(density,false));
+        control.setOnClickListener(v -> start(new Intent(this,ControlActivity.class)));
+        TextView games=findViewById(R.id.games);
+        games.setCompoundDrawablesRelativeWithIntrinsicBounds(Horizon.tool(density,true),null,null,null);
+        findViewById(R.id.clock_block).setOnLongClickListener(v -> { preferences();return true; });
+    }
+    private void placeDock(List<AppIndex.Entry> items) {
+        dock.setVisibility(items.isEmpty()?View.GONE:View.VISIBLE);
+        for(int i=0;i<slots.size();i++) {
+            ImageView button=slots.get(i);
+            button.setVisibility(i<items.size()?View.VISIBLE:View.GONE);
+            if (i>=items.size()) continue;
+            AppIndex.Entry app=items.get(i);
+            button.setContentDescription(app.label);
+            button.setOnClickListener(v -> launch(app));
+            button.setOnLongClickListener(v -> { actions(app); return true; });
+            adapter.loadIcon(button,app.id,records.get(app.id));
+        }
+    }
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
@@ -95,6 +175,7 @@ public final class HomeActivity extends Activity {
         heading = findViewById(R.id.heading);
         count = findViewById(R.id.count);
         empty = findViewById(R.id.empty);
+        setupBar();
         adapter = new AppAdapter(this, this::actions);
         grid.setEmptyView(empty);
         grid.setAdapter(adapter);
@@ -119,7 +200,7 @@ public final class HomeActivity extends Activity {
                 grid.setSelection(0);
             }
         });
-        search.setOnFocusChangeListener((view, focused) -> updateClock());
+        search.setOnFocusChangeListener((view, focused) -> showMatches());
         search.setOnEditorActionListener((view, action, event) -> {
             if (action != EditorInfo.IME_ACTION_SEARCH) return false;
             if (adapter.getCount() > 0 && !search.getText().toString().trim().isEmpty()) {
@@ -145,11 +226,19 @@ public final class HomeActivity extends Activity {
     private void updateClock() {
         Configuration config = getResources().getConfiguration();
         boolean room = HomeLayout.clockFits(config.screenHeightDp, config.fontScale);
-        boolean collapsed = !room && search.hasFocus();
-        findViewById(R.id.brand_row).setVisibility(collapsed ? View.GONE : View.VISIBLE);
-        findViewById(R.id.heading_row).setVisibility(collapsed ? View.GONE : View.VISIBLE);
-        boolean show = room && prefs.getBoolean(CLOCK, true) && !search.hasFocus();
-        findViewById(R.id.clock_block).setVisibility(show ? View.VISIBLE : View.GONE);
+        boolean typing = search.hasFocus() || search.length() > 0;
+        boolean detailed = typing || gamesOnly || isList;
+        boolean minimal = prefs.getBoolean(MINIMAL,false);
+        boolean show = room && !detailed && !minimal && prefs.getBoolean(CLOCK,true);
+        View top=findViewById(R.id.brand_row);
+        top.setVisibility(typing ? View.GONE : View.VISIBLE);
+        ViewGroup.LayoutParams lp=top.getLayoutParams();
+        int desired=dp(show ? Math.min(293,(int)(config.screenHeightDp*.305f)) : 58);
+        if (lp.height != desired) { lp.height=desired;top.setLayoutParams(lp); }
+        findViewById(R.id.clock_block).setVisibility(show?View.VISIBLE:View.GONE);
+        findViewById(R.id.heading_row).setVisibility(detailed && (room || !typing)?View.VISIBLE:View.GONE);
+        findViewById(R.id.games).setVisibility(typing?View.GONE:View.VISIBLE);
+        horizon.shade(detailed||minimal);
     }
 
     private void arrange() {
@@ -163,17 +252,29 @@ public final class HomeActivity extends Activity {
     }
 
     private void showMatches() {
+        updateClock();
         String query = search.getText().toString();
         findViewById(R.id.clear).setVisibility(query.isEmpty() ? View.GONE : View.VISIBLE);
         TextView games = findViewById(R.id.games);
         games.setText(gamesOnly ? R.string.all : R.string.games);
-        search.setHint(gamesOnly ? R.string.search_games : R.string.search);
+        search.setHint(gamesOnly ? R.string.search_games : (search.hasFocus() ? R.string.search : R.string.short_search));
         heading.setText(gamesOnly ? R.string.games :
                 (query.trim().isEmpty() ? R.string.apps : R.string.results));
         if (loaded) empty.setText(gamesOnly && query.trim().isEmpty() ?
                 R.string.no_games : R.string.no_results);
-        adapter.submit(index.find(query, pins, gamesOnly, overrides), pins, records, isList);
-        count.setText(Integer.toString(adapter.getCount()));
+        List<AppIndex.Entry> items = index.find(query, pins, gamesOnly, overrides);
+        count.setText(Integer.toString(items.size()));
+        Configuration config=getResources().getConfiguration();
+        boolean showDock=!isList && !gamesOnly && !search.hasFocus() && query.isEmpty()
+                && !prefs.getBoolean(MINIMAL,false) && prefs.getBoolean(DOCK,true)
+                && config.screenHeightDp >= 540 && config.screenWidthDp >= 300;
+        List<AppIndex.Entry> selected = showDock?HomeLayout.dock(items,pins):Collections.emptyList();
+        placeDock(selected);
+        if (!selected.isEmpty()) {
+            items = new ArrayList<>(items);
+            items.removeAll(selected);
+        }
+        adapter.submit(items,pins,records,isList);
     }
 
     private void resetSearch() {
@@ -186,6 +287,7 @@ public final class HomeActivity extends Activity {
         super.onNewIntent(intent);
         setIntent(intent);
         if (dialog != null) dialog.dismiss();
+        gamesOnly=false;
         resetSearch();
         grid.setSelection(0);
     }
@@ -289,17 +391,35 @@ public final class HomeActivity extends Activity {
         });
     }
 
+    private void finishPanel() {
+        android.view.Window window = dialog.getWindow();
+        if (window == null) return;
+        GradientDrawable background = new GradientDrawable();
+        background.setCornerRadius(dp(28));
+        background.setColor(0xff171e32);
+        window.setBackgroundDrawable(new android.graphics.drawable.InsetDrawable(background,dp(14)));
+        window.setGravity(android.view.Gravity.BOTTOM);
+        window.setLayout(Math.min(dp(520),getResources().getDisplayMetrics().widthPixels),
+                android.view.WindowManager.LayoutParams.WRAP_CONTENT);
+    }
+
     private void preferences() {
-        String[] keys = {CLOCK, COMPACT};
-        CharSequence[] labels = {getString(R.string.clock), getString(R.string.compact)};
-        boolean[] choices = {prefs.getBoolean(CLOCK, true), prefs.getBoolean(COMPACT, false)};
-        dialog = new AlertDialog.Builder(this).setTitle(R.string.settings)
+        String[] keys = {CLOCK, COMPACT, DOCK, OCEAN, ORIGINAL, MINIMAL, REDUCE};
+        CharSequence[] labels = {getString(R.string.clock), getString(R.string.compact),
+                getString(R.string.dock),getString(R.string.ocean),getString(R.string.original),
+                getString(R.string.minimal),getString(R.string.reduce)};
+        boolean[] choices = new boolean[keys.length];
+        for(int i=0;i<keys.length;i++) choices[i]=prefs.getBoolean(keys[i],i==0||i==2);
+        dialog = new AlertDialog.Builder(this).setTitle(R.string.theme)
                 .setMultiChoiceItems(labels, choices, (d, i, enabled) -> {
                     prefs.edit().putBoolean(keys[i], enabled).apply();
+                    if (OCEAN.equals(keys[i])) wallpaper();
+                    if (ORIGINAL.equals(keys[i])) adapter.trim();
                     arrange();
                 })
                 .setNeutralButton(R.string.choose_home, (d, i) -> start(new Intent(Settings.ACTION_HOME_SETTINGS)))
                 .setPositiveButton(android.R.string.ok, null).show();
+        finishPanel();
     }
 
     private void actions(AppIndex.Entry entry) {
@@ -336,6 +456,7 @@ public final class HomeActivity extends Activity {
                     }
                 })
                 .setNegativeButton(android.R.string.cancel, null).show();
+        finishPanel();
     }
 
     void launch(AppIndex.Entry entry) {
