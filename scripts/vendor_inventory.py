@@ -5,8 +5,12 @@ import json
 from pathlib import Path
 import re
 
-from recovery_abi import boot_ramdisk, entries
-from ota import ROOT, LOCK, NAME, require, sha
+if __package__:
+    from .recovery_abi import boot_ramdisk, entries
+    from .ota import ROOT, LOCK, NAME, require, sha
+else:
+    from recovery_abi import boot_ramdisk, entries
+    from ota import ROOT, LOCK, NAME, require, sha
 
 LISTS = {
     "fogos/proprietary-files.txt": "31d22611e720f439d33837ac685e44e3b36715ef85c5d51be893308d0fbb95cc",

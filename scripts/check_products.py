@@ -32,7 +32,10 @@ def verify(tree, virtual):
     if re.search(r"\bUpdater\b|init\.lineage-updater\.rc", common):
         raise ValueError("Unexpected LineageOS update service")
     board = (tree / "device/motorola/fogos/BoardConfig.mk").read_text()
-    for marker in ("WITH_AVB := true", "TARGET_KERNEL_CONFIG_EXT += vendor/reign/kernel/reign-fogos.config"):
+    if ("TARGET_UNOFFICIAL_BUILD_ID := ReignOS-0.2-dev" in
+            (tree / "device/motorola/fogos/lineage_fogos.mk").read_text()) != (not virtual):
+        raise ValueError("Unverified ReignOS build identity")
+    for marker in ("-include vendor/reign-local/avb.mk", "WITH_AVB := true", "TARGET_KERNEL_CONFIG_EXT += vendor/reign/kernel/reign-fogos.config"):
         if (marker in board) != (not virtual):
             raise ValueError(marker)
 

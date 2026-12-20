@@ -28,6 +28,8 @@ grep -Fx "targetSdkVersion:'35'" <<< "$badging"
 grep -F "launchable-activity: name='$pkg.$activity'" <<< "$badging"
 if [[ "$app" == ReignLauncher ]]; then
     grep -F '"android.intent.category.HOME"' <<< "$manifest"
+    # An implicit default can lose to the system's secondary English locale.
+    grep -E "^locales: .*'pt(-BR)?'" <<< "$badging"
 elif grep -Fq '"android.intent.category.HOME"' <<< "$manifest"; then
     exit 1
 fi

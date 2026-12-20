@@ -24,6 +24,8 @@ TOOLS = {
     P+"update_metadata.proto": "5b1ed6abb452996971be3dc4c4db949bb1d82a87221cc63b6867fb95451cef3a",
 }
 CHUNK = 1024 * 1024
+BOOT = ("boot", "dtbo", "vbmeta", "vendor_boot")
+CHAIN = BOOT + ("vbmeta_system", "product", "system", "system_ext", "vendor")
 
 
 def require(ok, why):
@@ -91,7 +93,8 @@ def read_payload(archive):
 
 def extract(f, start, block, part, destination):
     """Only contiguous full-image ops for the pinned build. Never write to devices."""
-    expected = LOCK["payload_images" if part.partition_name == "vendor" else "files"][part.partition_name + ".img"]
+    require(part.partition_name in CHAIN, "Partição fora da lista de análise")
+    expected = LOCK["files" if part.partition_name in BOOT else "payload_images"][part.partition_name + ".img"]
     require(part.new_partition_info.size == expected["size"], "Tamanho da partição divergente")
     with tempfile.NamedTemporaryFile(dir=destination, delete=False) as out:
         tmp = Path(out.name)
@@ -125,7 +128,7 @@ def extract(f, start, block, part, destination):
         tmp.unlink(missing_ok=True)
 
 
-def inspect(path, destination=None, vendor=False):
+def inspect(path, destination=None, vendor=False, chain=False):
     with tempfile.TemporaryDirectory(dir=path.parent) as temp:
         tools = Path(temp)
         for url, digest in TOOLS.items():
@@ -153,7 +156,8 @@ def inspect(path, destination=None, vendor=False):
             if destination:
                 destination.mkdir(parents=True, exist_ok=True)
                 with archive.open("payload.bin") as f:
-                    for name in (("vendor",) if vendor else ("boot", "dtbo", "vbmeta", "vendor_boot")):
+                    selected = CHAIN if chain else (("vendor",) if vendor else BOOT)
+                    for name in selected:
                         extract(f, start, m.block_size, parts[name], destination)
                         report["images_verified"].append(name)
             return report
@@ -163,6 +167,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--zip", type=Path, help="OTA local já baixada")
     mode = p.add_mutually_exclusive_group()
+    mode.add_argument("--chain", action="store_true", help="reconstruir as nove imagens da cadeia AVB")
     mode.add_argument("--vendor", action="store_true", help="reconstruir somente vendor para inspeção local")
     mode.add_argument("--extract", action="store_true", help="reconstruir quatro imagens em out/ota")
     args = p.parse_args()
@@ -171,7 +176,8 @@ def main():
     path = args.zip.resolve(strict=True) if args.zip else out / NAME
     spec = LOCK["files"][NAME]
     fetch(spec["url"], path, spec["sha256"], spec["size"])
-    print(json.dumps(inspect(path, out if args.extract or args.vendor else None, vendor=args.vendor), indent=2))
+    print(json.dumps(inspect(path, out if args.extract or args.vendor or args.chain else None,
+                             vendor=args.vendor, chain=args.chain), indent=2))
 
 
 if __name__ == "__main__":
