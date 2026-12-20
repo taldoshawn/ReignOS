@@ -131,3 +131,7 @@ bash scripts/check-product-out.sh "$fixture" "$target"
 ## Revisões da árvore integral
 
 O modo full de sync.sh confere os HEADs locais depois da sincronização e registra apenas caminhos e commits em .repo/reign-heads-DATA-PID.json. Para repetir em checkout existente antes da integração, a partir de sua raiz use `python3 vendor/reign/scripts/sources.py verify .repo/reign.xml --tree "$PWD" --full-heads ../reign-heads.json`. Informe um nome novo. A verificação rejeita diretórios ausentes, repositórios pais e HEADs divergentes. Resolve tags AOSP a commits locais. Um erro de tag exige conferir a origem e o fetch do projeto afetado. O relatório não inclui alterações sem commit. Confira também repo status e os patches aplicados. Antes de sair da sessão, preserve o JSON revisado no Git do projeto e registre no HANDOFF a revisão do ReignOS usada no produto. Até existir sync integral aprovado, o manifesto e seus pins continuam sendo a referência reproduzível.
+
+## Inventário de referência de firmware
+
+Após os dois modos de extração, --extract e --vendor, com os pacotes Python indicados acima, execute `out/otaenv/bin/python scripts/vendor_inventory.py ../android-check/device/motorola out/ota/vendor.img`. O comando espera boot.img na mesma pasta e as listas originais no sync mínimo. Compara as cópias de toque no ramdisk de boot com o vendor e consulta os tamanhos em docs/ota-20261219.json. As 17 partições de firmware são conferidas pelo nome nesse relatório, sem extrair ou instalar seu conteúdo.

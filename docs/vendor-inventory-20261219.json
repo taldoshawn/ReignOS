@@ -1,0 +1,32 @@
+{
+  "boot_sha256": "0345fa69ba702fa3f6be9a14858d2688fa36d256edcdddf97c542218235102d5",
+  "vendor_sha256": "c6103e73964fabc1c7e94745d1eb53fc0f53a74d583755df0dd13a1eac177fea",
+  "lists": {
+    "fogos/proprietary-files.txt": 264,
+    "sm6375-common/proprietary-files.txt": 695
+  },
+  "distinct_vendor_paths": 959,
+  "matching_recovery_bytes": {
+    "vendor/firmware/ILITEK_FW": 518645,
+    "vendor/firmware/chipone_firmware.bin": 80432
+  },
+  "firmware_partition_sizes": {
+    "abl": 1048576,
+    "bluetooth": 1048576,
+    "devcfg": 131072,
+    "dsp": 33554432,
+    "fsg": 29949952,
+    "hyp": 8388608,
+    "keymaster": 524288,
+    "logo": 7098368,
+    "modem": 414187520,
+    "prov": 262144,
+    "qupfw": 81920,
+    "rpm": 524288,
+    "storsec": 131072,
+    "tz": 4194304,
+    "uefisecapp": 2097152,
+    "xbl": 5242880,
+    "xbl_config": 262144
+  }
+}

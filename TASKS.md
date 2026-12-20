@@ -9,7 +9,7 @@ Ordem de prioridade. Um bloqueio permite avançar em tarefas independentes. Os c
 | 3 | Parcial | Core compilado. Build direto com rustc e inspeção ELF passaram nas duas arquiteturas Android. Snapshot e frames passaram no AVD 35. Validar build Soong com 5. |
 | 4 | Patches e verificações de artefatos aprovados em estrutura de teste | Launcher e Monitor em APK. Testar módulos de produto com 5 e fallback da HOME. |
 | 5 | Bloqueada por capacidade | Validar build integral Cuttlefish em infraestrutura gratuita com armazenamento e RAM adequados. |
-| 6 | Parcial | Sync mínimo passou. Scripts de init, listas e módulos do vendor conferidos. Conferir origem, licença e extração de vendor e firmware da revisão fogos. |
+| 6 | Parcial | Sync mínimo passou. Scripts de init, módulos, 959 caminhos de vendor e duas cópias de firmware de toque conferidos. Conferir origem, licença e extração de vendor e firmware da revisão fogos. |
 | 7 | Depende de 1, 5, 6 | Empacotar módulos, DTB, DTBO, ramdisks e boot. Exigir AVB, chaves externas e recuperação comprovada. |
 | 8 | Medição inicial | Comparar memória, fluidez, carga, temperatura e autonomia sob o protocolo de docs/BENCHMARKS.md. |
 | 9 | Apenas inspeção upstream | Após 7, testar OTA própria assinada, snapshots, rollback e canais separados. |

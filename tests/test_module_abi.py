@@ -46,6 +46,15 @@ class ABI(unittest.TestCase):
 
 
 class Recovery(unittest.TestCase):
+    def test_boot_truncation(self):
+        import struct
+        from scripts.recovery_abi import boot_ramdisk
+        header = bytearray(4096)
+        struct.pack_into("<8s4I", header, 0, b"ANDROID!", 3, 512, 0, 1580)
+        struct.pack_into("<I", header, 40, 3)
+        with self.assertRaises(ValueError):
+            boot_ramdisk(header + bytes(4096 + 511))
+
     def test_newc(self):
         from scripts.recovery_abi import entries
 

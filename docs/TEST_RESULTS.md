@@ -57,3 +57,26 @@ Análise local pelo código 5ee005e. Três verificações concluídas com saída
 | [Recovery oficial](abi-50635442436/recoveryabi.json) | 7 | 583 | 1 |
 
 O grafo direto de vendor coincide com o do build próprio. As listas de carga e os índices de dependências da referência foram conferidos. Sem teste de inserção dos módulos, boot, assinatura de produção ou funcionamento físico. [CI de componentes 50639238559](https://github.com/taldoshawn/ReignOS/actions/runs/50639238559) aprovada.
+
+## Execuções anteriores com registros complementares
+
+| Commit | Workflow | Execução | Resultado |
+|---|---|---|---|
+| 0578de7 | Componentes | [50634168212](https://github.com/taldoshawn/ReignOS/actions/runs/50634168212) | success |
+| af24f28 | Componentes | [50633944726](https://github.com/taldoshawn/ReignOS/actions/runs/50633944726) | success |
+| 5284e2c | Componentes | [50633663579](https://github.com/taldoshawn/ReignOS/actions/runs/50633663579) | success |
+| 2a6e861 | Componentes | [50633387302](https://github.com/taldoshawn/ReignOS/actions/runs/50633387302) | success |
+| 6f5dbd0 | Componentes | [50633267800](https://github.com/taldoshawn/ReignOS/actions/runs/50633267800) | success |
+| 4be7cc5 | Componentes | [50633058692](https://github.com/taldoshawn/ReignOS/actions/runs/50633058692) | success |
+| 5eaa313 | Componentes | [50579953331](https://github.com/taldoshawn/ReignOS/actions/runs/50579953331) | success |
+| bd115ac | Componentes | [50579666782](https://github.com/taldoshawn/ReignOS/actions/runs/50579666782) | success |
+| 0df5db8 | Componentes | [50579428877](https://github.com/taldoshawn/ReignOS/actions/runs/50579428877) | success |
+| 18c6696 | Componentes | [50579327613](https://github.com/taldoshawn/ReignOS/actions/runs/50579327613) | success |
+| 78858c6 | Componentes | [50579130483](https://github.com/taldoshawn/ReignOS/actions/runs/50579130483) | success |
+| 0087d4e | Componentes | [50579009759](https://github.com/taldoshawn/ReignOS/actions/runs/50579009759) | success |
+
+## Integração posterior
+
+[CI 50639979625](https://github.com/taldoshawn/ReignOS/actions/runs/50639979625) passou em faa3181. [AVD 35 50639803042](https://github.com/taldoshawn/ReignOS/actions/runs/50639803042) passou em bd24c00 com o Core recompilado, verificação dos APKs, foco, lista, busca, abertura e system_server estável. A CLI analisou 21 e 19 quadros. Nenhum teste físico.
+
+[Inventário da OTA](vendor-inventory-20261219.json) conferiu 959 caminhos de vendor com tamanho positivo das listas principais fogos e sm6375-common. As listas atribuem blobs sem pin a fogos_g V1UGS35H.75-14-3-12. A identidade de cada binário em relação ao original Motorola e os direitos de uso não foram estabelecidos. Duas cópias de firmware no ramdisk de boot.img foram comparadas byte a byte com vendor. O módulo do kernel e o arquivo de firmware são objetos distintos.

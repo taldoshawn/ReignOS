@@ -14,11 +14,25 @@ else:
 
 
 def ramdisk(image):
-    import lz4.block
     magic, version, page, _, _, size = struct.unpack_from("<8s5I", image)
     if (magic, version, page) != (b"VNDRBOOT", 3, 4096):
         raise ValueError("Unexpected vendor_boot header")
-    data = image[page:page + size]
+    return decompress(image[page:page + size])
+
+
+def boot_ramdisk(image):
+    magic, kernel, size, _, header = struct.unpack_from("<8s4I", image)
+    version, = struct.unpack_from("<I", image, 40)
+    offset = 4096 + ((kernel + 4095) & ~4095)
+    if ((magic, version, header) != (b"ANDROID!", 3, 1580) or
+            not kernel or not size or offset + size > len(image)):
+        raise ValueError("Unexpected boot header")
+    return decompress(image[offset:offset + size])
+
+
+def decompress(data):
+    import lz4.block
+    size = len(data)
     if data[:4] != b"\x02\x21L\x18":
         raise ValueError("Expected legacy LZ4")
     pos = 4
@@ -29,11 +43,14 @@ def ramdisk(image):
         if not 0 < length <= size - pos or len(result) >= 64 << 20:
             raise ValueError("Invalid LZ4 block")
         result.extend(lz4.block.decompress(data[pos:pos+length], uncompressed_size=8 << 20))
+        if len(result) > 64 << 20:
+            raise ValueError("Ramdisk too large")
         pos += length
     return bytes(result)
 
 
-def entries(data, metadata=None):
+def entries(data, metadata=None, wanted=("lib/modules/modules.dep", "lib/modules/modules.load",
+                                        "lib/modules/modules.load.recovery")):
     pos = 0
     while data[pos:pos+6] == b"070701":
         size = int(data[pos+54:pos+62], 16)
@@ -45,10 +62,9 @@ def entries(data, metadata=None):
             return
         if length < 1 or pos + size > len(data):
             raise ValueError("Truncated CPIO")
-        if metadata is not None and name in ("lib/modules/modules.dep", "lib/modules/modules.load",
-                                              "lib/modules/modules.load.recovery"):
+        if metadata is not None and name in wanted:
             if name in metadata:
-                raise ValueError("Duplicate module metadata")
+                raise ValueError("Duplicate ramdisk entry")
             metadata[name] = data[pos:pos+size]
         if name.endswith(".ko"):
             yield Path(name).name, data[pos:pos+size]
