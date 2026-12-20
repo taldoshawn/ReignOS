@@ -102,3 +102,12 @@ O comando python3 scripts/resume.py exige Git, Python e gh autenticado na nova c
 Para o controle execute `gh workflow run virtual.yml -f api=37 -f control=true`. Depois da aprovação, execute o fluxo normal com control=false. A regressão Android 15 usa `gh workflow run virtual.yml -f api=35`.
 
 Para inspecionar vendor separadamente use `out/otaenv/bin/python scripts/ota.py --vendor --zip CAMINHO_DO_ZIP`. Reserve mais 810 MB. O hash da partição vem do manifesto do payload autenticado, registrado em reign/updater/fogos.json. Mantenha a imagem local em out/ota. Não a publique nem a use como autorização de redistribuição de blobs.
+
+Após reconstruir vendor e instalar as dependências da seção de recovery, use o leitor ext4 em espaço de usuário. Não requer root ou montagem.
+
+```sh
+out/otaenv/bin/pip install --only-binary=:all: dissect.extfs==3.15 dissect.cstruct==4.7 dissect.util==3.24
+out/otaenv/bin/python scripts/vendor_abi.py out/ker ../android-check/device/motorola/fogos out/ota/vendor.img > out/vendor-abi.json
+```
+
+O teste exige a ordem de modules.load sem sufixos .ko no sistema de arquivos, a mesma blocklist ignorando espaços, os caminhos de modules.dep e o conjunto de dependências transitivas para cada módulo. Registra softdep separadamente. Não testa a sequência dinâmica de init.

@@ -65,3 +65,17 @@ class Recovery(unittest.TestCase):
         self.assertEqual(list(entries(data + record(b"TRAILER!!!", b""))), [("test.ko", b"binary")])
         with self.assertRaises(ValueError):
             list(entries(data[:-4]))
+
+
+class Vendor(unittest.TestCase):
+    def test_depmod_transitive(self):
+        from scripts.vendor_abi import verify_dep
+        names = ["a.ko", "b.ko", "c-d.ko"]
+        a, b, c = ["/vendor/lib/modules/" + n for n in names]
+        graph = {"b": ["a"], "c_d": ["b"]}
+        text = f"{a}:\n{b}: {a}\n{c}: {b} {a}"
+        verify_dep(text, names, graph)
+        for bad in [text.rsplit(" ", 1)[0], text.replace(c, "/tmp/c-d.ko"),
+                    text + f"\n{a}:", text + f" {a}", text.splitlines()[0]]:
+            with self.assertRaises(ValueError):
+                verify_dep(bad, names, graph)

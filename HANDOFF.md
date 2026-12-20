@@ -1,6 +1,6 @@
 # RETOMAR DAQUI
 
-- API 35 aprovada e controle 37 reprovado sem ReignOS. Ver docs/TEST_RESULTS.md. CI [50638720404](https://github.com/taldoshawn/ReignOS/actions/runs/50638720404) aprovada. Extração local de vendor aprovada com --vendor. Em andamento a comparação de /lib/modules sem montar a imagem.
+- API 35 aprovada e controle 37 reprovado sem ReignOS. Ver docs/TEST_RESULTS.md. CI [50638720404](https://github.com/taldoshawn/ReignOS/actions/runs/50638720404) aprovada. Extração local de vendor aprovada com --vendor. Comparação de vendor passou contra 50579333896. Repetir com 50635442436 conforme BUILD.md.
 Em fea3ae7 foi enviado o coletor. Iniciadas [compilação do kernel 50635442436](https://github.com/taldoshawn/ReignOS/actions/runs/50635442436) e [CI 50635441122](https://github.com/taldoshawn/ReignOS/actions/runs/50635441122). Conferir gh run view 50635442436 antes de repetir. Recuperar module-evidence.json e Module.symvers do mesmo artefato.
 - Último marco concluído — continuidade na raiz e inventário de 60 módulos. Último commit técnico de referência ce6d55f. Base documental 3666a03.
 - Tarefa atual — 1. A etapa pendente é capturar metadados dos .ko reais no runner antes de seu descarte. Arquivos kernel/build.sh, scripts/kernel_report.py, .github/workflows/kernel-config.yml e tests/test_kernel.py.

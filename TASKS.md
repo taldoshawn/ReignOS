@@ -4,7 +4,7 @@ Ordem de prioridade. Um bloqueio permite avançar em tarefas independentes. Os c
 
 | ID | Estado | Dependência e entrega verificável |
 |---|---|---|
-| 1 | 7 módulos oficiais comparados, 60 próprios em compilação | Kernel d3802911. Validar ELF, vermagic, CRC de símbolos e dependências de todos os .ko da mesma compilação contra Module.symvers e listas de boot e recovery. |
+| 1 | 60 de vendor e 7 de recovery comparados, próprios em compilação | Kernel d3802911. Validar ELF, vermagic, CRC de símbolos e dependências de todos os .ko da mesma compilação contra Module.symvers e listas de boot e recovery. |
 | 2 | Bloqueada no mapper.ranchu | Controle AOSP também aborta. Validar nova imagem corrigida. Repetir fluxo integral sem abortos e sem ocultar falhas. |
 | 3 | Parcial | Core compilado. Snapshot e frames passaram no AVD 35. Validar build Soong com 5. |
 | 4 | Patches validados em 889df6b | Launcher e Monitor em APK. Testar módulos de produto com 5 e fallback da HOME. |
