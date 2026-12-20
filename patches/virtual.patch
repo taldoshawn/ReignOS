@@ -1,0 +1,8 @@
+--- a/build/target/product/lineage_cf_phone_x86_64.mk
++++ b/build/target/product/lineage_cf_phone_x86_64.mk
+@@ -11,3 +11,5 @@
+ # Overrides
+ PRODUCT_NAME := lineage_cf_phone_x86_64
+ PRODUCT_MODEL := LineageOS Cuttlefish phone built for x86_64
++
++$(call inherit-product, vendor/reign/build/reign.mk)
