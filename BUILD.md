@@ -98,3 +98,7 @@ out/otaenv/bin/python scripts/recovery_abi.py out/ker ../android-check/device/mo
 O leitor limita-se à imagem com hash fixado e ao formato observado. Decodifica LZ4 legado e newc em memória sem extrair caminhos, montar volumes ou executar módulos. Compara as versões de símbolos solicitadas pela referência com os exports da compilação selecionada. Não use o resultado para misturar binários ou autorizar instalação.
 
 O comando python3 scripts/resume.py exige Git, Python e gh autenticado na nova conta. Consulta a main e as 20 execuções mais recentes, aponta jobs ativos e falhas sem registro e recusa árvore divergente ou suja. Não faz checkout, push, download de binários ou disparos automáticos. Confira também os IDs importantes fora dessa janela em HANDOFF.md.
+
+Para o controle execute `gh workflow run virtual.yml -f api=37 -f control=true`. Depois da aprovação, execute o fluxo normal com control=false. A regressão Android 15 usa `gh workflow run virtual.yml -f api=35`.
+
+Para inspecionar vendor separadamente use `out/otaenv/bin/python scripts/ota.py --vendor --zip CAMINHO_DO_ZIP`. Reserve mais 810 MB. O hash da partição vem do manifesto do payload autenticado, registrado em reign/updater/fogos.json. Mantenha a imagem local em out/ota. Não a publique nem a use como autorização de redistribuição de blobs.

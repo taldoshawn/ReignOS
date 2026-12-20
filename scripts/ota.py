@@ -91,7 +91,7 @@ def read_payload(archive):
 
 def extract(f, start, block, part, destination):
     """Only contiguous full-image ops for the pinned build. Never write to devices."""
-    expected = LOCK["files"][part.partition_name + ".img"]
+    expected = LOCK["payload_images" if part.partition_name == "vendor" else "files"][part.partition_name + ".img"]
     require(part.new_partition_info.size == expected["size"], "Tamanho da partição divergente")
     with tempfile.NamedTemporaryFile(dir=destination, delete=False) as out:
         tmp = Path(out.name)
@@ -125,7 +125,7 @@ def extract(f, start, block, part, destination):
         tmp.unlink(missing_ok=True)
 
 
-def inspect(path, destination=None):
+def inspect(path, destination=None, vendor=False):
     with tempfile.TemporaryDirectory(dir=path.parent) as temp:
         tools = Path(temp)
         for url, digest in TOOLS.items():
@@ -153,7 +153,7 @@ def inspect(path, destination=None):
             if destination:
                 destination.mkdir(parents=True, exist_ok=True)
                 with archive.open("payload.bin") as f:
-                    for name in ("boot", "dtbo", "vbmeta", "vendor_boot"):
+                    for name in (("vendor",) if vendor else ("boot", "dtbo", "vbmeta", "vendor_boot")):
                         extract(f, start, m.block_size, parts[name], destination)
                         report["images_verified"].append(name)
             return report
@@ -162,14 +162,16 @@ def inspect(path, destination=None):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--zip", type=Path, help="OTA local já baixada")
-    p.add_argument("--extract", action="store_true", help="reconstruir quatro imagens em out/ota")
+    mode = p.add_mutually_exclusive_group()
+    mode.add_argument("--vendor", action="store_true", help="reconstruir somente vendor para inspeção local")
+    mode.add_argument("--extract", action="store_true", help="reconstruir quatro imagens em out/ota")
     args = p.parse_args()
     out = ROOT / "out/ota"
     out.mkdir(parents=True, exist_ok=True)
     path = args.zip.resolve(strict=True) if args.zip else out / NAME
     spec = LOCK["files"][NAME]
     fetch(spec["url"], path, spec["sha256"], spec["size"])
-    print(json.dumps(inspect(path, out if args.extract else None), indent=2))
+    print(json.dumps(inspect(path, out if args.extract or args.vendor else None, vendor=args.vendor), indent=2))
 
 
 if __name__ == "__main__":

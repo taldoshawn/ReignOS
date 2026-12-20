@@ -37,3 +37,9 @@ A [CI em 0a84fec](https://github.com/taldoshawn/ReignOS/actions/runs/50634436953
 | [50634437951](https://github.com/taldoshawn/ReignOS/actions/runs/50634437951) | HOME real após espera, foco, lista, busca e abertura passaram. A etapa posterior falhou em hasReadColorBufferDma. Resultado global reprovado. |
 
 Estes testes não medem desempenho físico. O problema afeta o driver virtual inclusive na revisão 37.2. Os resultados de execuções distintas não equivalem a uma rodada integral aprovada. A passagem da API 35 refere-se à revisão 0df5db8.
+
+## Controle e regressão em ff35f07
+
+- [API 37, 50638477652](https://github.com/taldoshawn/ReignOS/actions/runs/50638477652) falhou sem APKs ou Core do ReignOS. Configurações recebeu foco. Ao voltar à HOME do AOSP, system_server recebeu SIGABRT em TaskSnapshotPer. A pilha inclui TaskSnapshotConvertUtil.copyToSwBitmapDirect e GoldfishMapper::readFromHost.
+- [API 35, 50638482194](https://github.com/taldoshawn/ReignOS/actions/runs/50638482194) passou com foco, HOME, busca, abertura, snapshot, leitura de frames e PID estável. Launcher e Monitor mostraram PSS de 35.599 e 17.569 KiB. O Core contou 11 e 19 quadros elegíveis, dos quais 9 e 15 ultrapassaram o prazo. Amostra de inicialização sob emulação, sem inferência de eficiência ou fluidez no fogos.
+- [CI 50638720404](https://github.com/taldoshawn/ReignOS/actions/runs/50638720404) aprovada em ce6d55f. O passo integrado de ABI exige nova compilação manual. A execução 50635442436 já estava em andamento antes dessa mudança.
