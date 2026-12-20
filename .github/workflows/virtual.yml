@@ -2,6 +2,10 @@ name: Testar APKs e Core no emulador
 on:
   workflow_dispatch:
     inputs:
+      canary:
+        description: Comparar host 37.4.4 no AVD 37
+        type: boolean
+        default: false
       api:
         type: choice
         description: API Android do AVD
@@ -21,6 +25,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     env:
+      REIGN_CANARY: ${{ inputs.canary }}
       REIGN_API: ${{ inputs.api }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

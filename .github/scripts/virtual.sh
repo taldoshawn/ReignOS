@@ -8,7 +8,7 @@ export ANDROID_AVD_HOME="$RUNNER_TEMP/avds"
 mkdir -p "$ANDROID_AVD_HOME" out/virtual
 case "$REIGN_API" in
     35) platform=android-35; tag=default; rev=2; gpu=swiftshader ;;
-    37) platform=android-37.0; tag=google_apis; rev=7; gpu=swiftshader
+    37) platform=android-37.2; tag=default; rev=8; gpu=swiftshader
         ;;
     *) exit 2 ;;
 esac
@@ -17,6 +17,13 @@ sdkmanager --install emulator "$image"
 props="$ANDROID_HOME/system-images/$platform/$tag/x86_64/source.properties"
 cat "$props"
 grep -Eq "^Pkg.Revision[[:space:]]*=[[:space:]]*${rev}([.]0)*[[:space:]]*$" "$props"
+if [[ "$REIGN_API" == 37 && "${REIGN_CANARY:-false}" == true ]]; then
+    archive="$RUNNER_TEMP/emulator.zip"
+    curl -fsSL --retry 3 https://dl.google.com/android/repository/emulator-linux_x64-17187113.zip -o "$archive"
+    echo "93826f2dc759cae027405858ead08001ddbd2180b95ff1cddf9d1a7bb6c95a5a  $archive" | sha256sum -c -
+    unzip -q "$archive" -d "$RUNNER_TEMP/pinned"
+    export PATH="$RUNNER_TEMP/pinned/emulator:$PATH"
+fi
 emulator -version
 emulator -accel-check
 avd="reign_${GITHUB_RUN_ID}_${GITHUB_RUN_ATTEMPT}"
