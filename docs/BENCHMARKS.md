@@ -15,3 +15,7 @@ O cálculo mede FrameCompleted menos IntendedVsync, ignora flags não nulas e te
 ## Protocolo físico pendente
 
 Comparar LineageOS original e candidata no mesmo SKU de laboratório com a mesma carga, brilho, rede, temperatura, frequência de tela, aplicativos e tempo após inicialização. Fazer pelo menos três inicializações independentes por condição. Aguardar dez minutos, registrar 60 amostras a cada segundo, repetir com multitarefa, notificações, navegação e jogo sustentado. Usar as instruções de CORE.md para comparar séries e guardar a revisão e condições junto aos resultados. Registrar separadamente LMKD, memória gráfica, PSS por aplicativo, temperatura e tempo de quadros. Não forçar limpeza de cache nem encerrar apps para reduzir o número. As metas de 1,3 GB até 500–700 MB são hipóteses. Nenhuma foi demonstrada.
+
+## Prévia 1 em TCG
+
+O AVD API 35 relatou 2.532.432 KiB de memória total no primeiro snapshot. Sistema e apps compartilham recursos virtuais, sem aceleração de CPU. Não comparar seus tempos ou suas leituras sintéticas de energia com o SM6375. O Monitor distingue Hz da tela de FPS do jogo.

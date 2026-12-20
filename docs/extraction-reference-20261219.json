@@ -1,0 +1,26 @@
+{
+  "lists": {
+    "fogos/proprietary-files-carriersettings.txt": 3174,
+    "fogos/proprietary-files.txt": 273,
+    "fogos/proprietary-firmware.txt": 17,
+    "sm6375-common/proprietary-files-fm.txt": 4,
+    "sm6375-common/proprietary-files.txt": 786
+  },
+  "pinned": 27,
+  "reference": {
+    "counts": {
+      "matching_final_pins": 25,
+      "outside_ext4": 19,
+      "product": 3186,
+      "system": 3,
+      "system_ext": 87,
+      "vendor": 959
+    },
+    "different_final_pin": [
+      "system/framework/WfdCommon.jar",
+      "system_ext/priv-app/WfdService/WfdService.apk"
+    ],
+    "missing_or_empty": []
+  },
+  "total": 4254
+}

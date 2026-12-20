@@ -1,5 +1,36 @@
 # Evidências de validação
 
+## Ensaio local · Prévia 1 · 20/12/2026
+
+Base pública 61afede. Série local até a3e7c9e. Não houve nova execução no GitHub. As rodadas públicas abaixo pertencem às respectivas revisões anteriores.
+
+| Verificação | Resultado e limite |
+|---|---|
+| Host | 17,71 GiB livres no início, 9,73 GiB de RAM e sem KVM. O teste de capacidade para Android integral reprovou. |
+| Código | 43 testes Python, 26 verificações Java e 9 testes Rust aprovados. Formatação, Clippy, ShellCheck em nível de erro e auditoria executados. |
+| Artefatos | Dois APKs com assinaturas efêmeras, CLI Rust para Linux e dois Android. As verificações de empacotamento em diretórios de teste passaram em ARM64 e x86_64. Sem execução ARM64 ou validação Soong. |
+| Integração | Aplicação e reversão em árvores fixadas, nos modos virtual e fogos. Variáveis de placa verificadas em GNU Make isolado com dependências alheias simuladas. Não comprova um build. |
+| Referência | OTA LineageOS de 19/12 autenticada. Nove imagens conferidas. [Cadeia AVB](avb-reference-20261219.json) com assinatura válida e política reprovada. [Extração](extraction-reference-20261219.json) com 4.254 entradas, 4.235 caminhos ext4 presentes, 19 externos e 25 de 27 hashes finais coincidentes. |
+| Pré-compilados | [Calculadora e Relógio](lineage-apps-20261219.json) extraídos de product.img e conferidos. Testes do importador e da saída simulada passaram. O AVD já tinha com.android.deskclock. Só a Calculadora foi instalada, aberta pelo Launcher e testada com 3 + 4 = 7. |
+
+### Android virtual
+
+Android SDK x86_64, API 35, AE3A.240806.019/12368160, 720 × 1600 a 280 dpi, SwiftShader, aceleração de CPU desativada e SELinux Enforcing. Ensaio interativo via ADB em AVD descartável. Não foi uma execução integral do script preview-lab.sh. Não há kernel, modem ou drivers Motorola nesse perfil.
+
+O watchdog reiniciou o processo de sistema antes da instalação dos APKs. Ocorreram ANRs de serviços Android e da interface do sistema. A rodada reprova o requisito de estabilidade. Um segundo AVD foi encerrado sem completar o ensaio. O comando snapshot da CLI funcionou, e o analisador de quadros processou dados do Launcher. Esses tempos não caracterizam o aparelho.
+
+O assistente com.android.sdksetup ainda resolvia HOME após sys.boot_completed. A automação agora espera user_setup_complete e Launcher3. No primeiro teste o Monitor indicou tela indisponível e o Launcher misturou inglês e português. Os APKs foram recompilados e reinstalados no AVD após as correções.
+
+No novo Launcher, o toque em Início abriu a grade em português com 13 aplicativos. A seleção manual da Calculadora como item de teste levou o contador de Jogos de zero a um. A remoção da biblioteca retornou o contador a zero, preservando o pacote. Durante uma tentativa por coordenadas com o diálogo em movimento, a confirmação de desinstalação chegou a abrir e foi cancelada. Para reproduzir o teste, espere a animação e identifique o controle pelo texto. O teste não mede desempenho de jogos.
+
+Ao selecionar Reign Monitor pela grade, a janela recebeu foco e exibiu 60,0 Hz, restrição térmica, economia de bateria e valores simulados. Uma coleta precoce de quadros falhou por falta de amostras. Com as janelas já visíveis, a CLI processou 25 quadros elegíveis do Launcher recompilado e cinco do Monitor. Todos passaram do prazo de renderização. Não há evidência de fluidez neste ambiente.
+
+Com a opção de atualização periódica ativada, houve nova leitura e outra amostra de 12 quadros. A tecla Início voltou ao ReignLauncher. Depois da restauração, tanto a resolução da HOME quanto o foco apontaram para com.android.launcher3/.uioverrides.QuickstepLauncher. O PID de system_server permaneceu 1768 entre a instalação e o retorno. Não foram encontrados eventos de ANR ou crash dos pacotes ReignOS ou da Calculadora no buffer consultado ao final. Isso não anula os erros do Android. Ambos os emuladores foram encerrados. Não houve acesso ao celular.
+
+As capturas separadas da entrega são PNGs originais do AVD. O número de aplicativos mudou de 13 para 14 enquanto o sistema concluía a configuração. As telas registram momentos diferentes e horários do Android virtual.
+
+## Histórico de execuções públicas
+
 Rodadas do repositório público taldoshawn/ReignOS. Os números das execuções remetem aos respectivos logs. Os AVDs de teste são emuladores genéricos do Android SDK. Não houve conexão ao telefone do usuário.
 
 | Camada | Evidência | Limite |
