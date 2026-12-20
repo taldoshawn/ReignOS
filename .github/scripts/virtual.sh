@@ -54,6 +54,22 @@ server=$(emu shell pidof system_server)
 test -n "$server"
 emu shell getprop ro.build.fingerprint
 emu shell df -h /data
+if [[ "${REIGN_CONTROL:-false}" == true ]]; then
+    echo "AOSP control: launching Settings and returning HOME without ReignOS"
+    emu shell am start -W -a android.settings.SETTINGS
+    sleep 4
+    emu shell dumpsys window displays | grep 'mCurrentFocus' | grep 'com.android.settings/'
+    emu shell input keyevent KEYCODE_HOME
+    sleep 12
+    emu shell logcat -b crash -d > out/virtual/control.log
+    grep -E 'Abort message|Fatal signal|TaskSnapshot|mapper.ranchu' out/virtual/control.log || true
+    test "$(emu shell pidof system_server)" = "$server"
+    if grep -qE 'hasReadColorBufferDma|FATAL EXCEPTION|Fatal signal|Abort message' out/virtual/control.log; then
+        exit 1
+    fi
+    echo "Control completed. No ReignOS binaries tested."
+    exit 0
+fi
 for app in ReignLauncher ReignMonitor; do
     emu install "out/apps/$app.apk"
 done

@@ -2,6 +2,10 @@ name: Testar APKs e Core no emulador
 on:
   workflow_dispatch:
     inputs:
+      control:
+        description: Rodar somente controle AOSP sem instalar apps
+        type: boolean
+        default: false
       canary:
         description: Comparar host 37.4.4 no AVD 37
         type: boolean
@@ -25,6 +29,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     env:
+      REIGN_CONTROL: ${{ inputs.control }}
       REIGN_CANARY: ${{ inputs.canary }}
       REIGN_API: ${{ inputs.api }}
     steps:
@@ -33,6 +38,7 @@ jobs:
           persist-credentials: false
       - run: python3 scripts/preflight.py
       - name: Compilar APKs
+        if: ${{ !inputs.control }}
         run: |
           export JAVA_HOME="$JAVA_HOME_17_X64"
           export PATH="$JAVA_HOME/bin:$PATH"
