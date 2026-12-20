@@ -27,4 +27,13 @@
     <string name="add_game">Adicionar aos jogos</string>
     <string name="remove_game">Remover dos jogos</string>
     <string name="no_games">Nenhum jogo na biblioteca. Toque em Todos e mantenha um aplicativo pressionado para adicioná-lo.</string>
+    <string name="controls">Central de controle</string>
+    <string name="ocean">Fundo oceano</string>
+    <string name="minimal">Modo minimalista</string>
+    <string name="original">Usar ícones originais</string>
+    <string name="dock">Mostrar dock</string>
+    <string name="short_search">Buscar</string>
+    <string name="theme">Personalizar</string>
+    <string name="reduce">Reduzir movimento</string>
+    <string name="date_pattern">EEE, d MMM</string>
 </resources>
