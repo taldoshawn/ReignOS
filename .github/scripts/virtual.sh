@@ -7,8 +7,8 @@ export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools
 export ANDROID_AVD_HOME="$RUNNER_TEMP/avds"
 mkdir -p "$ANDROID_AVD_HOME" out/virtual
 case "$REIGN_API" in
-    35) platform=android-35; rev=2 ;;
-    37) platform=android-37.2; rev=8 ;;
+    35) platform=android-35; rev=2; gpu=swiftshader ;;
+    37) platform=android-37.2; rev=8; gpu=off ;;
     *) exit 2 ;;
 esac
 image="system-images;$platform;default;x86_64"
@@ -23,7 +23,7 @@ echo no | avdmanager create avd -n "$avd" -k "$image" -d pixel_6
 emu() { timeout 60 adb -s emulator-5554 "$@"; }
 adb start-server
 emulator -avd "$avd" -port 5554 -no-snapshot -no-window -no-audio -no-boot-anim \
-    -gpu swiftshader -accel on -memory 3072 -cores 2 >"$RUNNER_TEMP/avd.log" 2>&1 &
+    -gpu "$gpu" -accel on -memory 3072 -cores 2 >"$RUNNER_TEMP/avd.log" 2>&1 &
 pid=$!
 trap 'kill "$pid" 2>/dev/null || true' EXIT
 for _ in {1..120}; do
