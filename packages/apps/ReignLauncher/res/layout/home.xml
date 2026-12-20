@@ -10,6 +10,10 @@
             android:layout_height="wrap_content" android:layout_marginStart="10dp"
             android:text="@string/brand" android:textSize="13sp" android:textColor="@color/primary"
             android:letterSpacing="0.24" android:fontFamily="sans-serif-medium"/>
+        <Button android:id="@+id/games" style="?android:attr/borderlessButtonStyle"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:minHeight="48dp" android:textColor="@color/accent"
+            android:textAllCaps="false" android:text="@string/games" android:textSize="15sp"/>
         <ImageButton android:id="@+id/settings" style="@style/ToolButton"
             android:src="@drawable/ic_settings" android:contentDescription="@string/settings"/>
     </LinearLayout>

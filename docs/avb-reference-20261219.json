@@ -1,0 +1,44 @@
+{
+  "profile": "lineage-reference",
+  "layout": {
+    "boot_version": 3,
+    "kernel_bytes": 39197184,
+    "ramdisk_bytes": 18374580,
+    "vendor_ramdisk_bytes": 3683003,
+    "dtb_bytes": 323606,
+    "dtbo_entries": 2
+  },
+  "policy_issues": [
+    "vbmeta: flags AVB não nulas",
+    "vbmeta_system: algoritmo fora do perfil SHA256_RSA4096"
+  ],
+  "vbmeta": {
+    "flags": 3,
+    "rollback_index": 36,
+    "rollback_location": 0,
+    "algorithm": "SHA256_RSA4096",
+    "key_sha256": "7728e30f50bfa5cea165f473175a08803f6a8346642b5aa10913e9d9e6defef6",
+    "image_sha256": "21d403826db68bcd1a6aa45f453b1d3e5ff66123ac172176cf0cb79a67de0f62",
+    "signature_verified": true
+  },
+  "vbmeta_system": {
+    "flags": 0,
+    "rollback_index": 36,
+    "rollback_location": 0,
+    "algorithm": "SHA256_RSA2048",
+    "key_sha256": "22de3994532196f61c039e90260d78a93a4c57362c7e789be928036e80b77c8c",
+    "image_sha256": "28c37e795aacfb6e48fe2699239cf8cac4645c975fc6d02219a657ff6632aae1",
+    "signature_verified": true
+  },
+  "verified_images": [
+    "boot",
+    "dtbo",
+    "vbmeta",
+    "vendor_boot",
+    "vbmeta_system",
+    "product",
+    "system",
+    "system_ext",
+    "vendor"
+  ]
+}

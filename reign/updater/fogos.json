@@ -5,6 +5,22 @@
     "vendor.img": {
       "size": 809979904,
       "sha256": "c6103e73964fabc1c7e94745d1eb53fc0f53a74d583755df0dd13a1eac177fea"
+    },
+    "product.img": {
+      "size": 1783357440,
+      "sha256": "aa1953ded04333414027577d7b5a6ca9cb02dcee369fff0a676fd4c8a26ec340"
+    },
+    "system.img": {
+      "size": 1179168768,
+      "sha256": "c7435b5bfd61325c0d7296ae60f6dc344041fd916420d7d42ed4aca8b159de0c"
+    },
+    "system_ext.img": {
+      "size": 609525760,
+      "sha256": "388a09f26f1532f9b547e9b2925e0dac8f1d50171441e7578683d86ca32bde47"
+    },
+    "vbmeta_system.img": {
+      "size": 4096,
+      "sha256": "28c37e795aacfb6e48fe2699239cf8cac4645c975fc6d02219a657ff6632aae1"
     }
   },
   "files": {

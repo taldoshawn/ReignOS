@@ -1,0 +1,14 @@
+{
+  "ExactCalculator": {
+    "package": "com.android.calculator2",
+    "module": "ReignLineageCalculator",
+    "sha256": "7372ea9338aab515d8bad8777ee7b35fc1f9f356aee8392d79ede664bce2046c",
+    "signer_sha256": "518325ef7f96c0d1194c2e856b040d636166ffb846717d72fa87f4fae5be7bbb"
+  },
+  "DeskClock": {
+    "package": "com.android.deskclock",
+    "module": "ReignLineageClock",
+    "sha256": "b01b222a00a3717ce0503b8255b89c12a7ce1bde9fbcbed4219f1edaa8b58f40",
+    "signer_sha256": "518325ef7f96c0d1194c2e856b040d636166ffb846717d72fa87f4fae5be7bbb"
+  }
+}

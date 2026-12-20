@@ -1,10 +1,12 @@
 # Bloqueios conhecidos
 
+- Prévia 1 em AVD 35 sem KVM com reinício de system_server antes da instalação e aplicativos do sistema sem resposta, inclusive System UI. A segunda instância foi encerrada sem fluxo completo. O fluxo com KVM passou na API 35 após as correções. Isso não explica todas as falhas locais sem aceleração nem valida a API 37. A imagem 37 continua bloqueada pelos resultados anteriores.
+- A referência de 19/12 usa SHA256_RSA2048 em vbmeta_system. Dois hashes finais de Wi-Fi Display divergiram das listas de extração. Inspecionar o material original e os ajustes upstream, sem substituir os hashes só para aprovar a conferência.
 - Sem build integral, vendor licenciado completo, cadeia própria de assinatura, boot, migração ou recuperação testados. A referência de 19/12 tem flags AVB 3. Nenhum canal de atualização ativo.
 - O kernel avulso ainda não compõe boot.img com módulos, DTBO e vendor_boot compatíveis. Não reutilize módulos de outra compilação.
 - Emulador 37.0 r6 falhou na leitura do buffer gráfico. A imagem 37.2 r8 abriu os apps. Automação por coordenadas depende do Pixel 6 de resolução fixa. Os emuladores não representam modem, energia, sensores ou GPU do aparelho.
 - O Monitor não mede potência da tomada. A CLI pode reportar métricas ausentes sob SELinux. O desktop nativo depende de isolamento não disponível na configuração atual.
-- Launcher limitado ao usuário atual e apps visíveis ao PackageManager. Perfis de trabalho, acessibilidade completa, sessões longas, multitarefa e troca da HOME padrão não foram validados. Os APKs são de teste e não têm chave de atualização persistente.
+- Launcher limitado ao usuário atual e apps visíveis ao PackageManager. Perfis de trabalho, acessibilidade completa, sessões longas, multitarefa e troca da HOME padrão em hardware real não foram validados. Os APKs são de teste e não têm chave de atualização persistente.
 - Cada execução pública tem retenção curta. Se expirar, reproduzir pela revisão. Imagens upstream rotativas podem sair do catálogo e exigir nova análise. A configuração do runner e o SDK Manager mudam independentemente dos pins.
 
 Atualização em 0a84fec — o AVD 37.2 r8 também pode abortar no mapper.ranchu ao salvar uma miniatura de tarefa. A troca de HOME foi exercitada apenas em AVD. A próxima investigação deve isolar esse defeito com duas atividades padrão do sistema e uma imagem ou versão de emulator diferente, antes de atribuir a causa aos aplicativos. Não excluir verificações de foco ou aceitar o aborto como sucesso.

@@ -7,3 +7,5 @@
 5. Não há processo permanente para monitoramento. Se IPC privilegiado vier a ser necessário, avaliar AIDL com controle de identidade do chamador, domínio SELinux dedicado e medição de custo antes da integração.
 6. Preservar metadados de módulos antes de verificar a ABI para permitir diagnóstico após uma reprovação. Manter módulos e partições oficiais fora dos artefatos compartilhados. Inspecionar a referência autenticada em memória e comparar sua política de carga com as árvores fixadas.
 7. Separar o controle AOSP da regressão dos componentes. Um aborto do sistema invalida a rodada mesmo se o foco do aplicativo tiver sido confirmado. Preservar o teste de miniaturas e as proteções do sistema.
+8. Aproveitar Calculadora e Relógio pré-compilados apenas por importação local verificada. Manter a opção de compilação da base. Não reutilizar partições assinadas em um produto modificado.
+9. Manter a biblioteca de jogos local e permitir correção manual por atividade. Mostrar as leituras públicas do Android sem alterar limites térmicos ou forçar frequência.

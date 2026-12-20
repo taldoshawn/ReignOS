@@ -135,3 +135,7 @@ O modo full de sync.sh confere os HEADs locais depois da sincronização e regis
 ## Inventário de referência de firmware
 
 Após os dois modos de extração, --extract e --vendor, com os pacotes Python indicados acima, execute `out/otaenv/bin/python scripts/vendor_inventory.py ../android-check/device/motorola out/ota/vendor.img`. O comando espera boot.img na mesma pasta e as listas originais no sync mínimo. Compara as cópias de toque no ramdisk de boot com o vendor e consulta os tamanhos em docs/ota-20261219.json. As 17 partições de firmware são conferidas pelo nome nesse relatório, sem extrair ou instalar seu conteúdo.
+
+## Prévia 1
+
+O [guia do pacote](docs/PREVIEW-1.md) acrescenta o fluxo do ZIP, a importação local de dois APKs pré-compilados, a auditoria das nove imagens AVB e o comando de compilação integrada. Os comandos completos de fogos dependem de vendor autorizado e assinatura dedicada.

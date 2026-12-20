@@ -20,12 +20,22 @@ final class AppIndex {
         final String label;
         final String packageName;
         private final String terms;
+        private final boolean game;
 
         Entry(String id, String packageName, String label) {
+            this(id, packageName, label, false);
+        }
+
+        Entry(String id, String packageName, String label, boolean game) {
+            this.game = game;
             this.id = id;
             this.packageName = packageName;
             this.label = label;
             this.terms = fold(label + " " + packageName);
+        }
+
+        boolean inLibrary(Set<String> overrides) {
+            return game != overrides.contains(id);
         }
     }
 
@@ -46,10 +56,15 @@ final class AppIndex {
     }
 
     List<Entry> find(String query, Set<String> pinned) {
+        return find(query, pinned, false, Collections.emptySet());
+    }
+
+    List<Entry> find(String query, Set<String> pinned, boolean gamesOnly, Set<String> overrides) {
         String[] words = SPACES.split(fold(query.trim()));
         List<Entry> favorites = new ArrayList<>();
         List<Entry> rest = new ArrayList<>();
         outer: for (Entry entry : entries) {
+            if (gamesOnly && !entry.inLibrary(overrides)) continue;
             for (String word : words) {
                 if (!entry.terms.contains(word)) continue outer;
             }

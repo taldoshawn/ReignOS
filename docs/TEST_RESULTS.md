@@ -1,5 +1,46 @@
 # Evidências de validação
 
+## GitHub Actions · 20/12/2026
+
+GitHub Actions em [df86a25](https://github.com/taldoshawn/ReignOS/commit/df86a25cea15249e2f5dfa35dbdcbe38ce101c82). Componentes [50651751192](https://github.com/taldoshawn/ReignOS/actions/runs/50651751192) e Android 15 com KVM [50651649855](https://github.com/taldoshawn/ReignOS/actions/runs/50651649855). Na etapa anterior, 8fb7de7, foram conferidos componentes [50651148610](https://github.com/taldoshawn/ReignOS/actions/runs/50651148610), fontes [50651220569](https://github.com/taldoshawn/ReignOS/actions/runs/50651220569) e OTA [50651225578](https://github.com/taldoshawn/ReignOS/actions/runs/50651225578).
+
+- A compilação de componentes e as verificações passaram. A validação de fontes passou, incluindo os patches de produto. O teste do seletor de produto usa uma árvore simulada e exige falha sem sincronizar quando o alvo não existe. As verificações locais passaram com 50 testes Python, 26 asserções Java e ShellCheck em nível de erro.
+- Na primeira rodada com KVM [50651112734](https://github.com/taldoshawn/ReignOS/actions/runs/50651112734), o log registrou o Launcher3 em foco enquanto a captura ainda mostrava o Monitor. A correção aguarda uma árvore de interface cujo nó raiz pertença ao pacote esperado e confirma o foco novamente. Dois testes cobrem a janela anterior e a interface ausente. A nova execução [50651649855](https://github.com/taldoshawn/ReignOS/actions/runs/50651649855) verificou busca, abertura do Monitor, restauração da HOME e estabilidade do processo de sistema. As quatro capturas foram conferidas.
+- SHA-256 do ZIP de evidências do emulador 50651649855, conferido após baixar pelo GitHub, `fe314fc879b8d60aedc475b0f36adc019f1b8e723ebf080db975e9f31e953185`. O Launcher ultrapassou o prazo de renderização em 14 de 18 quadros válidos e o Monitor em 16 de 18. A amostra curta com inicialização em um emulador mede o fluxo funcional e não permite concluir que a interface está fluida no aparelho.
+- A verificação da OTA de referência passou porque identificou e sinalizou o bloqueio esperado de AVB com flags 3. Os arquivos WfdCommon.jar e WfdService.apk da imagem final podem ter sido reempacotados ou assinados pelo build. Os hashes do material de extração continuam obrigatórios.
+- O escopo da automação é a compilação de módulos avulsos e a validação das referências. Não houve geração de boot.img do ReignOS, build Soong completo ou inicialização física. O kernel 5.4 foi avaliado em uma rodada anterior.
+
+## Ensaio local · Prévia 1 · 20/12/2026
+
+Base pública 61afede. Série local até a3e7c9e. Esta etapa foi executada localmente antes das rodadas do GitHub. As rodadas públicas abaixo pertencem às respectivas revisões anteriores.
+
+| Verificação | Resultado e limite |
+|---|---|
+| Host | 17,71 GiB livres no início, 9,73 GiB de RAM e sem KVM. O teste de capacidade para Android integral reprovou. |
+| Código | 43 testes Python, 26 verificações Java e 9 testes Rust aprovados. Formatação, Clippy, ShellCheck em nível de erro e auditoria executados. |
+| Artefatos | Dois APKs com assinaturas efêmeras, CLI Rust para Linux e dois Android. As verificações de empacotamento em diretórios de teste passaram em ARM64 e x86_64. Sem execução ARM64 ou validação Soong. |
+| Integração | Aplicação e reversão em árvores fixadas, nos modos virtual e fogos. Variáveis de placa verificadas em GNU Make isolado com dependências alheias simuladas. Não comprova um build. |
+| Referência | OTA LineageOS de 19/12 autenticada. Nove imagens conferidas. [Cadeia AVB](avb-reference-20261219.json) com assinatura válida e política reprovada. [Extração](extraction-reference-20261219.json) com 4.254 entradas, 4.235 caminhos ext4 presentes, 19 externos e 25 de 27 hashes finais coincidentes. |
+| Pré-compilados | [Calculadora e Relógio](lineage-apps-20261219.json) extraídos de product.img e conferidos. Testes do importador e da saída simulada passaram. O AVD já tinha com.android.deskclock. Só a Calculadora foi instalada, aberta pelo Launcher e testada com 3 + 4 = 7. |
+
+### Android virtual
+
+Android SDK x86_64, API 35, AE3A.240806.019/12368160, 720 × 1600 a 280 dpi, SwiftShader, aceleração de CPU desativada e SELinux Enforcing. Ensaio interativo via ADB em AVD descartável. Não foi uma execução integral do script preview-lab.sh. Não há kernel, modem ou drivers Motorola nesse perfil.
+
+O watchdog reiniciou o processo de sistema antes da instalação dos APKs. Ocorreram ANRs de serviços Android e da interface do sistema. A rodada reprova o requisito de estabilidade. Um segundo AVD foi encerrado sem completar o ensaio. O comando snapshot da CLI funcionou, e o analisador de quadros processou dados do Launcher. Esses tempos não caracterizam o aparelho.
+
+O assistente com.android.sdksetup ainda resolvia HOME após sys.boot_completed. A automação agora espera user_setup_complete e Launcher3. No primeiro teste o Monitor indicou tela indisponível e o Launcher misturou inglês e português. Os APKs foram recompilados e reinstalados no AVD após as correções.
+
+No novo Launcher, o toque em Início abriu a grade em português com 13 aplicativos. A seleção manual da Calculadora como item de teste levou o contador de Jogos de zero a um. A remoção da biblioteca retornou o contador a zero, preservando o pacote. Durante uma tentativa por coordenadas com o diálogo em movimento, a confirmação de desinstalação chegou a abrir e foi cancelada. Para reproduzir o teste, espere a animação e identifique o controle pelo texto. O teste não mede desempenho de jogos.
+
+Ao selecionar Reign Monitor pela grade, a janela recebeu foco e exibiu 60,0 Hz, restrição térmica, economia de bateria e valores simulados. Uma coleta precoce de quadros falhou por falta de amostras. Com as janelas já visíveis, a CLI processou 25 quadros elegíveis do Launcher recompilado e cinco do Monitor. Todos passaram do prazo de renderização. Não há evidência de fluidez neste ambiente.
+
+Com a opção de atualização periódica ativada, houve nova leitura e outra amostra de 12 quadros. A tecla Início voltou ao ReignLauncher. Depois da restauração, tanto a resolução da HOME quanto o foco apontaram para com.android.launcher3/.uioverrides.QuickstepLauncher. O PID de system_server permaneceu 1768 entre a instalação e o retorno. Não foram encontrados eventos de ANR ou crash dos pacotes ReignOS ou da Calculadora no buffer consultado ao final. Isso não anula os erros do Android. Ambos os emuladores foram encerrados. Não houve acesso ao celular.
+
+As capturas separadas da entrega são PNGs originais do AVD. O número de aplicativos mudou de 13 para 14 enquanto o sistema concluía a configuração. As telas registram momentos diferentes e horários do Android virtual.
+
+## Histórico de execuções públicas
+
 Rodadas do repositório público taldoshawn/ReignOS. Os números das execuções remetem aos respectivos logs. Os AVDs de teste são emuladores genéricos do Android SDK. Não houve conexão ao telefone do usuário.
 
 | Camada | Evidência | Limite |

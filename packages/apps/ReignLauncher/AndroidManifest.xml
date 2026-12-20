@@ -1,5 +1,5 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="org.reignos.launcher" android:versionCode="1" android:versionName="0.1.0-dev">
+    package="org.reignos.launcher" android:versionCode="2" android:versionName="0.2.0-dev">
     <uses-sdk android:minSdkVersion="29" android:targetSdkVersion="35"/>
     <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES"/>
     <queries>

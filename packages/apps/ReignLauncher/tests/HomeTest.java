@@ -50,6 +50,15 @@ public final class HomeTest {
         check(!HomeLayout.clockFits(390, 1f), "landscape");
         check(!HomeLayout.clockFits(720, 2f), "clock at large type");
         check(HomeLayout.clockFits(720, 1f), "portrait");
+        AppIndex.Entry auto = new AppIndex.Entry("game", "org.runner", "Corrida", true);
+        AppIndex games = new AppIndex(Arrays.asList(auto, entries.get(0)), Locale.US);
+        check(games.find("", none, true, none).equals(Collections.singletonList(auto)), "auto");
+        check(games.find("", none, true, Collections.singleton("game")).isEmpty(), "remove");
+        check(games.find("FÓT", none, true, Collections.singleton("c")).size() == 1, "manual");
+        check(games.find("", Collections.singleton("c"), true, Collections.singleton("c"))
+                .get(0).id.equals("c"), "pinned game");
+        check(games.find("runner", none, true, none).size() == 1, "package game");
+        check(games.find("", none, false, Collections.singleton("game")).size() == 2, "all");
         System.out.println("ReignLauncher: " + checks + " checks passed");
     }
 }

@@ -1,6 +1,10 @@
 --- a/lineage_fogos.mk
 +++ b/lineage_fogos.mk
-@@ -22,7 +22,4 @@
+@@ -14,2 +14,3 @@
+ # Inherit some common Lineage stuff.
++TARGET_UNOFFICIAL_BUILD_ID := ReignOS-0.2-dev
+ $(call inherit-product, vendor/lineage/config/common_full_phone.mk)
+@@ -22,7 +23,4 @@
  
  PRODUCT_GMS_CLIENTID_BASE := android-motorola
  
