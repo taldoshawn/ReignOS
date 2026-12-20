@@ -1,68 +1,71 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/home" android:layout_width="match_parent" android:layout_height="match_parent"
     android:orientation="vertical" android:focusable="true" android:focusableInTouchMode="true">
-    <LinearLayout android:id="@+id/brand_row" android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:layout_marginStart="20dp" android:layout_marginEnd="12dp"
-        android:layout_marginTop="6dp" android:gravity="center_vertical">
-        <ImageView android:layout_width="32dp" android:layout_height="32dp"
-            android:src="@drawable/ic_launcher" android:importantForAccessibility="no"/>
-        <TextView android:layout_width="0dp" android:layout_weight="1"
-            android:layout_height="wrap_content" android:layout_marginStart="10dp"
-            android:text="@string/brand" android:textSize="13sp" android:textColor="@color/primary"
-            android:letterSpacing="0.24" android:fontFamily="sans-serif-medium"/>
-        <Button android:id="@+id/games" style="?android:attr/borderlessButtonStyle"
-            android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:minHeight="48dp" android:textColor="@color/accent"
-            android:textAllCaps="false" android:text="@string/games" android:textSize="15sp"/>
+    <FrameLayout android:id="@+id/brand_row" android:layout_width="match_parent" android:layout_height="168dp"
+        android:layout_marginHorizontal="18dp" android:layout_marginTop="8dp">
+        <LinearLayout android:id="@+id/clock_block" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:orientation="vertical" android:gravity="center_horizontal"
+            android:paddingTop="13dp">
+            <TextClock android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginHorizontal="49dp" android:gravity="center" android:maxLines="1"
+                android:format12Hour="@string/date_pattern" android:format24Hour="@string/date_pattern"
+                android:textColor="#F1F4FF" android:fontFamily="sans-serif-medium" android:textSize="17sp"/>
+            <TextClock android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:gravity="center" android:includeFontPadding="false" android:maxLines="1"
+                android:format12Hour="h:mm" android:format24Hour="HH:mm"
+                android:fontFamily="sans-serif-medium" android:letterSpacing="-0.065" android:textSize="79sp"
+                android:autoSizeTextType="uniform" android:autoSizeMinTextSize="32sp" android:autoSizeMaxTextSize="79sp"
+                android:shadowColor="#401D1845" android:shadowRadius="10" android:shadowDy="3" android:textColor="@color/primary"/>
+        </LinearLayout>
         <ImageButton android:id="@+id/settings" style="@style/ToolButton"
-            android:src="@drawable/ic_settings" android:contentDescription="@string/settings"/>
-    </LinearLayout>
-    <LinearLayout android:id="@+id/clock_block" android:layout_width="match_parent"
-        android:layout_height="wrap_content" android:orientation="vertical"
-        android:layout_marginHorizontal="22dp" android:layout_marginVertical="12dp">
-        <TextClock android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:textSize="56sp" android:includeFontPadding="false" android:maxLines="1"
-            android:autoSizeTextType="uniform" android:autoSizeMaxTextSize="56sp" android:autoSizeMinTextSize="24sp"
-            android:letterSpacing="-0.045" android:textColor="@color/primary"/>
-        <TextClock android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:format12Hour="EEEE, d MMMM" android:format24Hour="EEEE, d MMMM"
-            android:textColor="@color/accent" android:textSize="15sp"/>
-    </LinearLayout>
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:background="@drawable/search_surface" android:gravity="center_vertical"
-        android:layout_marginTop="8dp" android:layout_marginHorizontal="18dp" android:paddingStart="16dp"
-        android:paddingEnd="4dp">
-        <ImageView android:layout_width="22dp" android:layout_height="22dp"
-            android:src="@drawable/ic_search" android:importantForAccessibility="no"/>
-        <EditText android:id="@+id/search" android:layout_width="0dp" android:layout_weight="1"
-            android:layout_height="wrap_content" android:layout_marginHorizontal="12dp" android:minHeight="54dp"
-            android:hint="@string/search" android:textSize="16sp" android:textColorHint="@color/secondary"
-            android:background="@null" android:imeOptions="actionSearch|flagNoExtractUi"
-            android:inputType="textFilter|textNoSuggestions" android:maxLength="128"
-            android:maxLines="1" android:singleLine="true" android:importantForAutofill="no"/>
-        <ImageButton android:id="@+id/clear" style="@style/ToolButton"
-            android:visibility="gone" android:src="@drawable/ic_clear" android:contentDescription="@string/clear"/>
-    </LinearLayout>
+            android:src="@drawable/ic_settings" android:contentDescription="@string/theme"/>
+        <ImageButton android:id="@+id/control" style="@style/ToolButton" android:layout_gravity="end"
+            android:contentDescription="@string/controls"/>
+    </FrameLayout>
     <LinearLayout android:id="@+id/heading_row" android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:layout_marginStart="22dp" android:layout_marginEnd="12dp"
-        android:layout_marginTop="6dp" android:gravity="center_vertical">
-        <TextView android:id="@+id/heading" android:layout_width="wrap_content"
-            android:layout_height="wrap_content" android:text="@string/apps"
-            android:fontFamily="sans-serif-medium" android:textColor="@color/primary" android:textSize="17sp"
+        android:layout_marginHorizontal="24dp" android:paddingBottom="12dp" android:paddingTop="8dp"
+        android:gravity="center_vertical">
+        <TextView android:id="@+id/heading" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:fontFamily="sans-serif-medium" android:textColor="@color/primary" android:textSize="23sp"
             android:accessibilityHeading="true"/>
-        <TextView android:id="@+id/count" android:layout_width="0dp" android:layout_weight="1"
-            android:layout_height="wrap_content" android:layout_marginStart="10dp"
-            android:textColor="@color/secondary" android:textSize="14sp"/>
-        <ImageButton android:id="@+id/mode" style="@style/ToolButton"
-            android:src="@drawable/ic_list" android:contentDescription="@string/list"/>
+        <TextView android:id="@+id/count" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginStart="12dp" android:textColor="@color/secondary" android:textSize="16sp"/>
     </LinearLayout>
     <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
         <GridView android:id="@+id/apps" android:layout_width="match_parent" android:layout_height="match_parent"
-            android:clipToPadding="false" android:paddingHorizontal="12dp" android:paddingBottom="18dp"
-            android:listSelector="@android:color/transparent" android:scrollbars="vertical"
-            android:verticalSpacing="4dp" android:stretchMode="columnWidth"/>
+            android:clipToPadding="false" android:paddingHorizontal="13dp" android:paddingBottom="10dp"
+            android:listSelector="@android:color/transparent" android:scrollbars="none"
+            android:verticalSpacing="8dp" android:stretchMode="columnWidth"/>
         <TextView android:id="@+id/empty" android:layout_width="match_parent" android:layout_height="match_parent"
-            android:gravity="center" android:padding="16dp" android:text="@string/loading"
-            android:textSize="16sp" android:textColor="@color/secondary" android:accessibilityLiveRegion="polite"/>
+            android:gravity="center" android:padding="26dp" android:text="@string/loading"
+            android:textSize="16sp" android:textColor="@color/primary" android:accessibilityLiveRegion="polite"/>
     </FrameLayout>
+    <LinearLayout android:id="@+id/tools" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:gravity="center_vertical" android:layout_marginHorizontal="19dp"
+        android:layout_marginTop="5dp" android:layout_marginBottom="13dp">
+        <ImageButton android:id="@+id/mode" style="@style/ToolButton"
+            android:src="@drawable/ic_list" android:contentDescription="@string/list"/>
+        <LinearLayout android:id="@+id/search_bar" android:layout_width="0dp" android:layout_weight="1"
+            android:layout_height="wrap_content" android:layout_marginHorizontal="9dp"
+            android:gravity="center_vertical" android:paddingStart="15dp" android:paddingEnd="4dp">
+            <ImageView android:layout_width="20dp" android:layout_height="20dp"
+                android:src="@drawable/ic_search" android:importantForAccessibility="no"/>
+            <EditText android:id="@+id/search" android:layout_width="0dp" android:layout_weight="1"
+                android:layout_height="wrap_content" android:layout_marginHorizontal="7dp" android:minHeight="48dp"
+                android:hint="@string/short_search" android:textSize="16sp" android:textColorHint="@color/secondary"
+                android:background="@null" android:imeOptions="actionSearch|flagNoExtractUi"
+                android:inputType="textFilter|textNoSuggestions" android:maxLength="128"
+                android:maxLines="1" android:singleLine="true" android:importantForAutofill="no"/>
+            <ImageButton android:id="@+id/clear" style="@style/ToolButton"
+                android:visibility="gone" android:src="@drawable/ic_clear" android:contentDescription="@string/clear"/>
+        </LinearLayout>
+        <Button android:id="@+id/games" style="?android:attr/borderlessButtonStyle"
+            android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingHorizontal="15dp"
+            android:minHeight="48dp" android:minWidth="0dp" android:textColor="@color/primary"
+            android:maxLines="1" android:drawablePadding="7dp" android:textAllCaps="false"
+            android:text="@string/games" android:textSize="15sp"/>
+    </LinearLayout>
+    <LinearLayout android:id="@+id/dock" android:layout_width="match_parent" android:layout_height="80dp"
+        android:orientation="horizontal" android:gravity="center" android:paddingHorizontal="5dp"
+        android:layout_marginHorizontal="14dp" android:layout_marginBottom="9dp"/>
 </LinearLayout>

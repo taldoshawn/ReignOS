@@ -28,4 +28,13 @@
     <string name="add_game">Add to games</string>
     <string name="remove_game">Remove from games</string>
     <string name="no_games">No games yet. Tap All apps, then press and hold an app to add it.</string>
+    <string name="controls">Control Center</string>
+    <string name="ocean">Ocean background</string>
+    <string name="minimal">Minimal mode</string>
+    <string name="original">Use original icons</string>
+    <string name="dock">Show dock</string>
+    <string name="short_search">Search</string>
+    <string name="theme">Personalize</string>
+    <string name="reduce">Reduce motion</string>
+    <string name="date_pattern">EEE, MMM d</string>
 </resources>

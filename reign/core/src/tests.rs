@@ -4,24 +4,33 @@ use super::*;
 #[test]
 fn fields_are_exact_and_unit_checked() {
     let data = "SwapCached: 55 kB\nCached: 4 kB\n";
-    assert_eq!(kib(data, "Cached"), Some(4));
+    assert_eq!(
+        kib_fields(data, ["Cached", "SwapCached", "Missing"]),
+        [Some(4), Some(55), None]
+    );
     for invalid in [
         "Cached: 3",
         "Cached: -1 kB",
         "Cached: 15 B",
         "Cached: 2 kB x",
         "Cached: 3 kB\nCached: 4 kB",
+        "Cached: 3 B\nCached: 4 kB",
+        "Cached: 1 kB\nCached: 2 kB\nCached: 3 kB",
+        "Cached: 18446744073709551616 kB",
     ] {
-        assert!(kib(invalid, "Cached").is_none());
+        assert_eq!(kib_fields(invalid, ["Cached"]), [None]);
     }
 }
 #[test]
 fn memory_handles_missing_and_inconsistent_counters() {
     let mut out = Record(String::new());
-    assert!(memory(&mut out, "MemFree: 12 kB").is_err());
+    assert!(memory(&mut out, "MemFree: 12 kB", false).is_err());
+    assert!(memory(&mut out, "MemTotal: 0 kB", true).is_err());
+    assert!(memory(&mut out, "MemTotal: 12 kB\nMemTotal: 12 kB", true).is_err());
     memory(
         &mut out,
         "MemTotal: 14 kB\nMemAvailable: 17 kB\nSwapTotal: 0 kB\nSwapFree: 1 kB",
+        true,
     )
     .unwrap();
     for key in [
@@ -29,6 +38,8 @@ fn memory_handles_missing_and_inconsistent_counters() {
         "mem_unavailable_kib",
         "swap_used_kib",
         "mem_free_kib",
+        "target_both",
+        "kernel_reclaimable_kib",
     ] {
         assert!(out.0.contains(&format!("\"{key}\":null")));
     }
@@ -36,9 +47,73 @@ fn memory_handles_missing_and_inconsistent_counters() {
 #[test]
 fn memory_preserves_reclaimable_estimate() {
     let mut out = Record(String::new());
-    memory(&mut out,"MemTotal: 1000 kB\nMemAvailable: 625 kB\nMemFree: 300 kB\nSwapTotal: 15 kB\nSwapFree: 0 kB").unwrap();
+    let raw = "MemTotal: 1000 kB\nMemAvailable: 625 kB\nMemFree: 300 kB\n\
+               SwapTotal: 15 kB\nSwapFree: 0 kB";
+    memory(&mut out, raw, false).unwrap();
     assert!(out.0.contains("\"mem_unavailable_kib\":375"));
     assert!(out.0.contains("\"swap_used_kib\":15"));
+    assert!(!out.0.contains("target_"));
+}
+
+#[test]
+fn budget_compares_decimal_bytes_without_rounding_towards_a_pass() {
+    for (available, unavailable, enough, within, short, over) in [
+        (1_953_125_u64, 976_562_u64, true, true, 0, 0),
+        (1_953_124, 976_562, false, true, 1, 0),
+        (1_953_125, 976_563, true, false, 0, 1),
+        (1_953_124, 976_563, false, false, 1, 1),
+    ] {
+        let mut out = Record(String::new());
+        let raw = format!(
+            "MemTotal: {} kB\nMemAvailable: {available} kB\nMemFree: 100 kB\n\
+             KReclaimable: 24 kB\nSReclaimable: 12 kB",
+            available + unavailable
+        );
+        memory(&mut out, &raw, true).unwrap();
+        for key in [
+            format!("\"target_available_2gb\":{enough}"),
+            format!("\"target_unavailable_1gb\":{within}"),
+            format!("\"target_both\":{}", enough && within),
+            format!("\"available_shortfall_kib\":{short},"),
+            format!("\"unavailable_excess_kib\":{over},"),
+            format!("\"estimated_unavailable_kib\":{unavailable},"),
+        ] {
+            assert!(out.0.contains(&key), "{}", out.0);
+        }
+        assert!(out.0.contains("\"kernel_reclaimable_kib\":24"));
+        assert!(out.0.contains("\"slab_reclaimable_kib\":12"));
+    }
+}
+
+#[test]
+fn no_estimate_from_free_or_cache_when_available_is_missing() {
+    let mut out = Record(String::new());
+    memory(
+        &mut out,
+        "MemTotal: 3145728 kB\nMemFree: 2097152 kB\nCached: 102400 kB",
+        true,
+    )
+    .unwrap();
+    for key in [
+        "target_available_2gb",
+        "target_unavailable_1gb",
+        "target_both",
+        "available_shortfall_kib",
+        "unavailable_excess_kib",
+        "estimated_unavailable_kib",
+    ] {
+        assert!(out.0.contains(&format!("\"{key}\":null")));
+    }
+}
+
+#[test]
+fn memory_cli_bounds_and_defaults() {
+    assert_eq!(parse(&["memory".into()]), Some(Action::Memory(1, 0)));
+    assert_eq!(
+        parse(&["memory".into(), "3600".into(), "60000".into()]),
+        Some(Action::Memory(3600, 60000))
+    );
+    assert!(parse(&["memory".into(), "1".into()]).is_none());
 }
 #[test]
 fn psi_rejects_invalid_values_and_handles_field_order() {
@@ -83,6 +158,7 @@ fn sample_bounds() {
         ("-1", "300"),
     ] {
         assert!(parse(&["sample".into(), n.into(), ms.into()]).is_none());
+        assert!(parse(&["memory".into(), n.into(), ms.into()]).is_none());
     }
     assert_eq!(
         parse(&["sample".into(), "1".into(), "250".into()]),

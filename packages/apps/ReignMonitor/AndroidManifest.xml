@@ -1,9 +1,21 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="org.reignos.monitor" android:versionCode="2" android:versionName="0.2.0-dev">
+    package="org.reignos.monitor" android:versionCode="3" android:versionName="0.3.0-dev">
     <uses-sdk android:minSdkVersion="29" android:targetSdkVersion="35"/>
+    <queries>
+        <package android:name="com.android.settings"/>
+        <intent>
+            <action android:name="android.intent.action.MAIN"/>
+            <category android:name="android.intent.category.LAUNCHER"/>
+        </intent>
+    </queries>
     <application android:label="Reign Monitor" android:allowBackup="false"
         android:usesCleartextTraffic="false" android:icon="@drawable/ic_monitor"
         android:theme="@android:style/Theme.Material.NoActionBar">
+        <!-- Signature/privileged/development gate for Settings and the AVD shell.
+             The application itself never requests DUMP. -->
+        <activity android:name=".RootActivity" android:exported="true"
+            android:permission="android.permission.DUMP"
+            android:label="Reign Root" android:allowTaskReparenting="false"/>
         <activity android:name=".MonitorActivity" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>

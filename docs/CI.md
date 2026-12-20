@@ -1,5 +1,7 @@
 # Compilação modular e validação na nuvem
 
+No fluxo manual de emulador da Prévia 2, selecione a API 35 com os dois controles opcionais desligados. O AVD usa 4096 MiB e coleta três amostras por tela. Confira os arquivos de `memory/` e as oito capturas descritas no [guia](PREVIEW-2.md). O teste 37 é separado e continua bloqueado pela imagem de referência. A suíte Java inclui as regras negativas de Reign Root.
+
 Em **Actions**, selecione o fluxo e **Run workflow** sobre a revisão a testar. O GitHub precisa reconhecer o fluxo na branch padrão. Refaça apenas o job que falhou usando **Re-run failed jobs**. Confira o SHA no topo da execução antes de comparar artefatos. O mesmo SHA pode gerar APKs com assinaturas temporárias diferentes.
 
 | Fluxo | Disparo | O que verifica |

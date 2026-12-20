@@ -59,6 +59,16 @@ public final class HomeTest {
                 .get(0).id.equals("c"), "pinned game");
         check(games.find("runner", none, true, none).size() == 1, "package game");
         check(games.find("", none, false, Collections.singleton("game")).size() == 2, "all");
+        check(HomeLayout.dock(entries,none).isEmpty(),"few apps keep grid");
+        List<AppIndex.Entry> full = new ArrayList<>(entries);
+        for (String pkg : Arrays.asList("com.android.contacts","com.android.messaging","com.android.dialer",
+                "com.android.camera2","com.android.documentsui"))
+            full.add(new AppIndex.Entry(pkg,pkg,pkg));
+        List<AppIndex.Entry> dock=HomeLayout.dock(full, Collections.singleton("b"));
+        check(dock.size()==4,"dock limit");
+        check(dock.get(0).id.equals("b") && dock.get(1).id.equals("com.android.dialer"),"dock order");
+        check(new java.util.HashSet<>(dock).size()==dock.size(),"no duplicates");
+        check(full.size()==9,"all items remain searchable");
         System.out.println("ReignLauncher: " + checks + " checks passed");
     }
 }

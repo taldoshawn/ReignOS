@@ -1,0 +1,157 @@
+diff --git a/res/values-pt-rBR/cm_strings.xml b/res/values-pt-rBR/cm_strings.xml
+index ca13c8b0f3c604ce1fbb6ad61799b9acb0375224..91a640b9acb9d2472fe82e3bfd17a42454cc8ff6 100644
+--- a/res/values-pt-rBR/cm_strings.xml
++++ b/res/values-pt-rBR/cm_strings.xml
+@@ -19,6 +19,8 @@
+     <string name="advanced_keyboard_settings_title">Configurações avançadas</string>
+     <string name="adb_enable_root">Depuração como superusuário</string>
+     <string name="adb_enable_summary_root">Permitir a depuração do Android como superusuário</string>
++    <string name="reign_root_manager_title">Gerenciador Reign Root</string>
++    <string name="reign_root_manager_summary">Consultar o estado do Reign Root e as regras locais</string>
+     <string name="backup_transport_setting_label">Alterar provedor de backup</string>
+     <string name="backup_transport_title">Selecione o provedor de backup</string>
+     <string name="berry_black_theme_title">Preto profundo</string>
+diff --git a/res/values/cm_strings.xml b/res/values/cm_strings.xml
+index 8b8d9ffa1100e072322c8763b0d3da2999726d2b..dbc840d5ea59b3fef7d5e24ab2a76bc8ab6168d3 100644
+--- a/res/values/cm_strings.xml
++++ b/res/values/cm_strings.xml
+@@ -27,6 +27,8 @@
+     <!-- Android debugging as root -->
+     <string name="adb_enable_root">Rooted debugging</string>
+     <string name="adb_enable_summary_root">Allow running Android debugging as root</string>
++    <string name="reign_root_manager_title">Reign Root Manager</string>
++    <string name="reign_root_manager_summary">Check Reign Root status and local rules</string>
+
+     <!-- Backup Transport selection settings menu and activity title -->
+     <string name="backup_transport_setting_label">Change backup provider</string>
+diff --git a/res/xml/development_settings.xml b/res/xml/development_settings.xml
+index 9867b26c07269c49ada2e2412db73341940f3017..eba79448fbacb3afe31b6e9f81932dbea87c3ef7 100644
+--- a/res/xml/development_settings.xml
++++ b/res/xml/development_settings.xml
+@@ -163,6 +163,13 @@
+             android:summary="@string/adb_enable_summary_root"
+             android:persistent="false" />
+
++        <Preference
++            android:key="reign_root_manager"
++            android:title="@string/reign_root_manager_title"
++            android:summary="@string/reign_root_manager_summary"
++            android:persistent="false"
++            settings:searchable="false" />
++
+         <SwitchPreferenceCompat
+             android:key="adb_authorization_timeout"
+             android:title="@string/adb_authorization_timeout_title"
+diff --git a/src/com/android/settings/development/DevelopmentSettingsDashboardFragment.java b/src/com/android/settings/development/DevelopmentSettingsDashboardFragment.java
+index 0d6ff75450c7f3b4b0be913be4838974df635a16..da6b28b3e082f278606ee4a51a404d082015b7d9 100644
+--- a/src/com/android/settings/development/DevelopmentSettingsDashboardFragment.java
++++ b/src/com/android/settings/development/DevelopmentSettingsDashboardFragment.java
+@@ -533,6 +533,7 @@ public class DevelopmentSettingsDashboardFragment extends RestrictedDashboardFra
+         controllers.add(new ClearAdbKeysPreferenceController(context, fragment));
+         controllers.add(new AdbWirelessDebuggingPreferenceController(context, lifecycle));
+         controllers.add(new AdbRootPreferenceController(context, fragment));
++        controllers.add(new ReignRootPreferenceController(context));
+         controllers.add(new AdbAuthorizationTimeoutPreferenceController(context));
+         controllers.add(new LocalTerminalPreferenceController(context));
+         controllers.add(new LinuxTerminalPreferenceController(context));
+diff --git a/src/com/android/settings/development/ReignRootPreferenceController.java b/src/com/android/settings/development/ReignRootPreferenceController.java
+new file mode 100644
+index 0000000000000000000000000000000000000000..4a4955d8b9498c67e99249561bdf6dba8b0cb918
+--- /dev/null
++++ b/src/com/android/settings/development/ReignRootPreferenceController.java
+@@ -0,0 +1,95 @@
++// SPDX-License-Identifier: Apache-2.0
++
++package com.android.settings.development;
++
++import android.Manifest;
++import android.content.ActivityNotFoundException;
++import android.content.ComponentName;
++import android.content.Context;
++import android.content.Intent;
++import android.content.pm.ActivityInfo;
++import android.content.pm.ApplicationInfo;
++import android.content.pm.PackageManager;
++import android.os.UserManager;
++
++import androidx.preference.Preference;
++
++import com.android.settings.core.PreferenceControllerMixin;
++import com.android.settingslib.development.DeveloperOptionsPreferenceController;
++import com.android.settingslib.development.DevelopmentSettingsEnabler;
++
++/** Open only the protected Reign Monitor activity included in the system image. */
++public final class ReignRootPreferenceController extends DeveloperOptionsPreferenceController
++        implements PreferenceControllerMixin {
++    private static final String KEY = "reign_root_manager";
++    private static final ComponentName TARGET = new ComponentName(
++            "org.reignos.monitor", "org.reignos.monitor.RootActivity");
++
++    public ReignRootPreferenceController(Context context) {
++        super(context);
++    }
++
++    @Override
++    public String getPreferenceKey() {
++        return KEY;
++    }
++
++    @Override
++    public boolean isAvailable() {
++        final UserManager users = mContext.getSystemService(UserManager.class);
++        // SettingsLib also checks administrative status and DISALLOW_DEBUGGING_FEATURES.
++        if (users == null || !users.isSystemUser()
++                || !DevelopmentSettingsEnabler.isDevelopmentSettingsEnabled(mContext)) {
++            return false;
++        }
++        try {
++            final ActivityInfo activity = mContext.getPackageManager().getActivityInfo(TARGET,
++                    PackageManager.ComponentInfoFlags.of(PackageManager.MATCH_SYSTEM_ONLY));
++            final ApplicationInfo app = activity.applicationInfo;
++            return TARGET.getPackageName().equals(activity.packageName)
++                    && TARGET.getClassName().equals(activity.name)
++                    && activity.targetActivity == null && activity.exported && activity.enabled
++                    && Manifest.permission.DUMP.equals(activity.permission)
++                    && app != null && app.enabled
++                    && (app.flags & ApplicationInfo.FLAG_SYSTEM) != 0
++                    && (app.flags & ApplicationInfo.FLAG_INSTALLED) != 0
++                    && (app.flags & (ApplicationInfo.FLAG_UPDATED_SYSTEM_APP
++                            | ApplicationInfo.FLAG_SUSPENDED)) == 0;
++        } catch (PackageManager.NameNotFoundException | SecurityException e) {
++            return false;
++        }
++    }
++
++    @Override
++    public void onDeveloperOptionsEnabled() {
++        if (mPreference != null) {
++            mPreference.setVisible(isAvailable());
++        }
++    }
++
++    @Override
++    public void onDeveloperOptionsDisabled() {
++        // The base class skips its callback once isAvailable() becomes false.
++        if (mPreference != null) {
++            mPreference.setVisible(false);
++        }
++    }
++
++    @Override
++    public boolean handlePreferenceTreeClick(Preference preference) {
++        if (!KEY.equals(preference.getKey())) {
++            return false;
++        }
++        // Recheck the package and user policy even if the row was already displayed.
++        if (isAvailable()) {
++            try {
++                mContext.startActivity(new Intent().setComponent(TARGET));
++                return true;
++            } catch (ActivityNotFoundException | SecurityException e) {
++                // A package or policy change can race the click. Never use an implicit intent.
++            }
++        }
++        preference.setVisible(false);
++        return true;
++    }
++}

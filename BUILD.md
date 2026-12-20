@@ -1,5 +1,7 @@
 # Como reproduzir
 
+Para a **Prévia 2 (0.3.0-dev)**, leia [o guia](docs/PREVIEW-2.md). O teste de interface usa a opção 35. A compilação de aplicativos exige os dois módulos na árvore para a suíte Java. A sincronização mínima também inclui Settings. O [gerador de animação opcional](docs/PREVIEW-2.md#abertura-opcional) exige JDK e só entra no produto quando selecionado.
+
 No celular, use a aba [Actions](https://github.com/taldoshawn/ReignOS/actions) do repositório no GitHub. Escolha **Componentes** e **Run workflow**, na branch main. Para abrir e testar os apps, use **Testar APKs e Core no emulador** e escolha API 37 ou 35. O celular serve apenas para acompanhar os logs. Não instale os artefatos no telefone principal. Os limites gratuitos estão em [CI](docs/CI.md).
 
 ## Host e componentes

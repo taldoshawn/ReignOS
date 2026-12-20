@@ -3,7 +3,6 @@ package org.reignos.launcher;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.graphics.Bitmap;
-import android.graphics.Canvas;
 import android.graphics.drawable.Drawable;
 import android.util.LruCache;
 import android.view.View;
@@ -26,7 +25,7 @@ final class AppAdapter extends BaseAdapter {
     private final HomeActivity home;
     private final Consumer<AppIndex.Entry> actions;
     private final ExecutorService icons = Executors.newSingleThreadExecutor();
-    private final LruCache<String, Bitmap> cache = new LruCache<String, Bitmap>(4 * 1024 * 1024) {
+    private final LruCache<String, Bitmap> cache = new LruCache<String, Bitmap>(1536 * 1024) {
         @Override protected int sizeOf(String key, Bitmap bitmap) {
             return bitmap.getAllocationByteCount();
         }
@@ -40,7 +39,7 @@ final class AppAdapter extends BaseAdapter {
     AppAdapter(HomeActivity home, Consumer<AppIndex.Entry> actions) {
         this.home = home;
         this.actions = actions;
-        size = Math.min(192, Math.round(52 * home.getResources().getDisplayMetrics().density));
+        size = Math.min(192, Math.round(56 * home.getResources().getDisplayMetrics().density));
     }
 
     void submit(List<AppIndex.Entry> entries, Set<String> pins,
@@ -67,6 +66,7 @@ final class AppAdapter extends BaseAdapter {
         AppIndex.Entry entry = entries.get(position);
         // The list overflow button can consume GridView item clicks.
         // Bind the row itself every time its view is recycled.
+        home.press(recycled);
         recycled.setOnClickListener(view -> home.launch(entry));
         recycled.setOnLongClickListener(view -> {
             actions.accept(entry);
@@ -86,11 +86,17 @@ final class AppAdapter extends BaseAdapter {
         return recycled;
     }
 
-    private void loadIcon(ImageView target, String id, ResolveInfo info) {
+    void loadIcon(ImageView target, String id, ResolveInfo info) {
         Future<?> old = (Future<?>) target.getTag();
         if (old != null) old.cancel(false);
         target.setTag(null);
-        String key = id + "|" + info.activityInfo.applicationInfo.sourceDir;
+        boolean original = home.original();
+        String key = id + "|" + info.activityInfo.applicationInfo.sourceDir + "|" + original;
+        if (info.activityInfo.packageName.equals("com.android.calendar") ||
+                info.activityInfo.packageName.equals("org.lineageos.etar")) {
+            key += "|" + java.util.Calendar.getInstance().get(java.util.Calendar.DAY_OF_MONTH);
+        }
+        final String token = key;
         Bitmap cached = cache.get(key);
         if (cached != null) {
             target.setImageBitmap(cached);
@@ -102,12 +108,11 @@ final class AppAdapter extends BaseAdapter {
             try {
                 Drawable drawable = info.loadIcon(pm).mutate();
                 Bitmap image = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
-                drawable.setBounds(0, 0, size, size);
-                drawable.draw(new Canvas(image));
-                cache.put(key, image);
+                Glyph.render(image, info.activityInfo.packageName, drawable, original);
+                cache.put(token, image);
                 home.runOnUiThread(() -> {
                     Future<?> active = (Future<?>) target.getTag();
-                    if (!icons.isShutdown() && active != null && key.equals(target.getTag(R.id.icon))) {
+                    if (!icons.isShutdown() && active != null && token.equals(target.getTag(R.id.icon))) {
                         target.setImageBitmap(image);
                     }
                 });

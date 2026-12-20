@@ -1,5 +1,7 @@
 # Fontes e rastreabilidade
 
+Desde a Prévia 2, a seleção mínima de fontes inclui também o [Settings](https://github.com/LineageOS/android_packages_apps_Settings/tree/3e01adbaf64049d4a67ee492739eed8257da0565). O manifesto continua com as mesmas 317 referências. O integrador exige o novo checkout em ambos os modos.
+
 A referência inicial é [LineageOS/android em 8f999e2](https://github.com/LineageOS/android/tree/8f999e214b9134cad51f34ff78ac62cb9c1db8a1), branch lineage-24.0. O manifesto declara AOSP android-17.0.0_r1. Há também uma referência legada android-11.0.0_r46. O congelamento local abrange 312 extensões em [platform.xml](../manifests/platform.xml) e cinco projetos específicos em [fogos.xml](../manifests/fogos.xml). O resultado no Linux contém 1.246 projetos. Os demais apontam para tags AOSP ou SHA definidos pela base. Uma tag depende da confiança no servidor. Para registrar um build efetivo, guarde também o manifesto resolvido com repo manifest -r depois do sync completo e hashes dos insumos autorizados.
 
 | Componente | Revisão / evidência |

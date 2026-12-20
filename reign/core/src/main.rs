@@ -14,8 +14,9 @@ use std::{
 
 mod frames;
 
-const HELP: &str = "reignctl snapshot | sample COUNT INTERVAL_MS | frames < gfxinfo.txt | --help
+const HELP: &str = "reignctl snapshot | sample COUNT INTERVAL_MS | memory [COUNT INTERVAL_MS] | frames < gfxinfo.txt | --help
 Read-only JSON Lines. COUNT: 1..3600, INTERVAL_MS: 250..60000.
+memory: compare MemAvailable and estimated unavailable RAM with 2 GB minimum and 1 GB maximum (decimal).
 Unavailable optional measurements are null.";
 const LIMIT: u64 = 64 * 1024;
 
@@ -31,7 +32,7 @@ fn read(path: &str) -> io::Result<String> {
     }
 }
 
-// Only hard-coded field names and typed numbers reach this serializer.
+// Only hard-coded field names and typed numbers or booleans reach this serializer.
 struct Record(String);
 impl Record {
     fn add(&mut self, key: &'static str, value: Option<impl fmt::Display>) {
@@ -43,15 +44,22 @@ impl Record {
     }
 }
 
-fn kib(data: &str, key: &str) -> Option<u64> {
-    let mut matching = data
-        .lines()
-        .filter_map(|line| line.split_once(':'))
-        .filter(|(k, _)| *k == key);
-    let mut fields = matching.next()?.1.split_whitespace();
-    let value = fields.next()?.parse().ok()?;
-    (fields.next() == Some("kB") && fields.next().is_none() && matching.next().is_none())
-        .then_some(value)
+// Linux procfs spells KiB as "kB". Scan each sample once, without a heap map.
+fn kib_fields<const N: usize>(data: &str, keys: [&str; N]) -> [Option<u64>; N] {
+    let mut values = [None; N];
+    let mut seen = [false; N];
+    for (key, raw) in data.lines().filter_map(|line| line.split_once(':')) {
+        let Some(i) = keys.iter().position(|&name| name == key) else {
+            continue;
+        };
+        let mut fields = raw.split_ascii_whitespace();
+        values[i] = match (seen[i], fields.next(), fields.next(), fields.next()) {
+            (false, Some(value), Some("kB"), None) => value.parse().ok(),
+            _ => None,
+        };
+        seen[i] = true;
+    }
+    values
 }
 
 fn pressure(data: &str, mode: &str, key: &str) -> Option<f64> {
@@ -67,15 +75,33 @@ fn pressure(data: &str, mode: &str, key: &str) -> Option<f64> {
     (0.0..=100.0).contains(&value).then_some(value)
 }
 
-fn memory(out: &mut Record, data: &str) -> io::Result<()> {
-    let total = kib(data, "MemTotal")
-        .filter(|x| *x > 0)
-        .ok_or(io::ErrorKind::InvalidData)?;
-    let available = kib(data, "MemAvailable").filter(|x| *x <= total);
-    out.add("mem_total_kib", Some(total));
-    out.add("mem_available_kib", available);
-    out.add("mem_unavailable_kib", available.map(|a| total - a));
-    for (field, key) in [
+// The budgets are decimal GB, whereas procfs has a resolution of 1024 bytes.
+// Round the lower bound up and the upper bound down, never towards a pass.
+fn budgets(out: &mut Record, available: Option<u64>, unavailable: Option<u64>) {
+    const MIN_AVAILABLE: u64 = 2_000_000_000_u64.div_ceil(1024);
+    const MAX_UNAVAILABLE: u64 = 1_000_000_000 / 1024;
+    let enough = available.map(|v| v >= MIN_AVAILABLE);
+    let within = unavailable.map(|v| v <= MAX_UNAVAILABLE);
+    out.add("estimated_unavailable_kib", unavailable);
+    out.add("target_available_2gb", enough);
+    out.add("target_unavailable_1gb", within);
+    out.add("target_both", enough.zip(within).map(|(a, b)| a && b));
+    out.add(
+        "available_shortfall_kib",
+        available.map(|v| MIN_AVAILABLE.saturating_sub(v)),
+    );
+    out.add(
+        "unavailable_excess_kib",
+        unavailable.map(|v| v.saturating_sub(MAX_UNAVAILABLE)),
+    );
+}
+
+fn memory(out: &mut Record, data: &str, check_targets: bool) -> io::Result<()> {
+    let fields = [
+        ("mem_total_kib", "MemTotal"),
+        ("mem_available_kib", "MemAvailable"),
+        ("swap_total_kib", "SwapTotal"),
+        ("swap_free_kib", "SwapFree"),
         ("mem_free_kib", "MemFree"),
         ("cached_kib", "Cached"),
         ("buffers_kib", "Buffers"),
@@ -84,17 +110,32 @@ fn memory(out: &mut Record, data: &str) -> io::Result<()> {
         ("kernel_stack_kib", "KernelStack"),
         ("page_tables_kib", "PageTables"),
         ("shmem_kib", "Shmem"),
-        ("swap_total_kib", "SwapTotal"),
-        ("swap_free_kib", "SwapFree"),
-    ] {
-        out.add(field, kib(data, key));
+        ("anon_pages_kib", "AnonPages"),
+        ("active_file_kib", "Active(file)"),
+        ("inactive_file_kib", "Inactive(file)"),
+        ("unevictable_kib", "Unevictable"),
+        ("slab_unreclaimable_kib", "SUnreclaim"),
+        // KReclaimable includes SReclaimable. Do not add either to MemAvailable.
+        ("kernel_reclaimable_kib", "KReclaimable"),
+    ];
+    let mut values = kib_fields(data, fields.map(|(_, key)| key));
+    let [total, available, swap_total, swap_free, ..] = &mut values;
+    let total = total.filter(|x| *x > 0).ok_or(io::ErrorKind::InvalidData)?;
+    *available = available.filter(|x| *x <= total);
+    let unavailable = available.map(|a| total - a);
+    if check_targets {
+        budgets(out, *available, unavailable);
     }
+    out.add("mem_unavailable_kib", unavailable);
     out.add(
         "swap_used_kib",
-        kib(data, "SwapTotal")
-            .zip(kib(data, "SwapFree"))
+        swap_total
+            .zip(*swap_free)
             .and_then(|(total, free)| total.checked_sub(free)),
     );
+    for ((field, _), value) in fields.into_iter().zip(values) {
+        out.add(field, value);
+    }
     Ok(())
 }
 
@@ -117,8 +158,12 @@ fn battery(out: &mut Record, mut read_value: impl FnMut(&str) -> Option<i64>) {
     );
 }
 
-fn snapshot() -> io::Result<String> {
-    let mut out = Record(String::from("{\"schema\":1"));
+fn snapshot(out: &mut Record, memory_only: bool) -> io::Result<()> {
+    out.0.clear();
+    out.0.push_str("{\"schema\":1");
+    if memory_only {
+        out.0.push_str(",\"source\":\"memory\"");
+    }
     out.add(
         "unix_ms",
         SystemTime::now()
@@ -126,7 +171,7 @@ fn snapshot() -> io::Result<String> {
             .ok()
             .map(|t| t.as_millis()),
     );
-    memory(&mut out, &read("/proc/meminfo")?)?;
+    memory(out, &read("/proc/meminfo")?, memory_only)?;
     let psi = read("/proc/pressure/memory").unwrap_or_default();
     for (field, mode, key) in [
         ("psi_some_avg10_pct", "some", "avg10"),
@@ -157,7 +202,12 @@ fn snapshot() -> io::Result<String> {
             }),
         );
     }
-    battery(&mut out, |name| {
+    // Keep schema 1 compatible with rust-benchmark.py without polling battery
+    // drivers on a memory-only run.
+    battery(out, |name| {
+        if memory_only {
+            return None;
+        }
         read(&format!("/sys/class/power_supply/battery/{name}"))
             .ok()?
             .trim()
@@ -165,16 +215,16 @@ fn snapshot() -> io::Result<String> {
             .ok()
     });
     let smaps = read("/proc/self/smaps_rollup").unwrap_or_default();
-    out.add("self_pss_kib", kib(&smaps, "Pss"));
-    out.add("self_rss_kib", kib(&smaps, "Rss"));
+    let [pss, rss, clean, dirty] =
+        kib_fields(&smaps, ["Pss", "Rss", "Private_Clean", "Private_Dirty"]);
+    out.add("self_pss_kib", pss);
+    out.add("self_rss_kib", rss);
     out.add(
         "self_uss_kib",
-        kib(&smaps, "Private_Clean")
-            .zip(kib(&smaps, "Private_Dirty"))
-            .and_then(|(a, b)| a.checked_add(b)),
+        clean.zip(dirty).and_then(|(a, b)| a.checked_add(b)),
     );
     out.0.push('}');
-    Ok(out.0)
+    Ok(())
 }
 
 #[derive(Debug, PartialEq)]
@@ -182,6 +232,7 @@ enum Action {
     Help,
     Frames,
     Sample(u32, u64),
+    Memory(u32, u64),
 }
 
 fn parse(args: &[String]) -> Option<Action> {
@@ -189,11 +240,18 @@ fn parse(args: &[String]) -> Option<Action> {
         [a] if a == "--help" || a == "-h" => Some(Action::Help),
         [a] if a == "frames" => Some(Action::Frames),
         [a] if a == "snapshot" => Some(Action::Sample(1, 0)),
-        [a, count, interval] if a == "sample" => {
+        [a] if a == "memory" => Some(Action::Memory(1, 0)),
+        [a, count, interval] if a == "sample" || a == "memory" => {
             let count = count.parse().ok()?;
             let interval = interval.parse().ok()?;
-            ((1..=3600).contains(&count) && (250..=60000).contains(&interval))
-                .then_some(Action::Sample(count, interval))
+            if !(1..=3600).contains(&count) || !(250..=60000).contains(&interval) {
+                return None;
+            }
+            Some(if a == "memory" {
+                Action::Memory(count, interval)
+            } else {
+                Action::Sample(count, interval)
+            })
         }
         _ => None,
     }
@@ -204,10 +262,12 @@ fn run(action: Action) -> io::Result<()> {
     match action {
         Action::Frames => writeln!(stdout, "{}", frames::analyze(io::stdin().lock())?)?,
         Action::Help => writeln!(stdout, "{HELP}")?,
-        Action::Sample(n, interval) => {
+        Action::Sample(n, interval) | Action::Memory(n, interval) => {
+            let mut out = Record(String::with_capacity(2048));
             for i in 0..n {
                 let start = Instant::now();
-                writeln!(stdout, "{}", snapshot()?)?;
+                snapshot(&mut out, matches!(action, Action::Memory(..)))?;
+                writeln!(stdout, "{}", out.0)?;
                 stdout.flush()?;
                 if i + 1 < n {
                     thread::sleep(Duration::from_millis(interval).saturating_sub(start.elapsed()));
