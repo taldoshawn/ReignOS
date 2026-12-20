@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<manifest>
+  <project name="LineageOS/android_device_motorola_fogos" path="device/motorola/fogos" remote="github" revision="fcd0be731f83e5fb80e42be061d47b0d78f627ae" upstream="refs/heads/lineage-24.0" />
+  <project name="LineageOS/android_device_motorola_sm6375-common" path="device/motorola/sm6375-common" remote="github" revision="ea3f75db6a3e037ed4286c0890ffb433072e0540" upstream="refs/heads/lineage-24.0" />
+  <project name="LineageOS/android_hardware_motorola" path="hardware/motorola" remote="github" revision="b78fce4c5dde768e3f8a0b445465138d6778d5f4" upstream="refs/heads/lineage-24.0" />
+  <project name="LineageOS/android_hardware_samsung_slsi_nfc" path="hardware/samsung_slsi/nfc" remote="github" revision="88490b4408246e6c10ef1a6942844796f66dee5e" upstream="refs/heads/lineage-24.0" />
+  <project name="LineageOS/android_kernel_motorola_sm6375" path="kernel/motorola/sm6375" remote="github" revision="d38029118fc8af277fd95b6ad0b3c98609fc85e0" upstream="refs/heads/lineage-24.0" />
+</manifest>
