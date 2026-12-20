@@ -5,7 +5,7 @@ import re
 import subprocess
 import time
 import xml.etree.ElementTree as ET
-from pathlib import Path
+
 
 
 def adb(*args):
@@ -56,14 +56,14 @@ def main():
     shell("input", "text", "org.reignos.monitor")
     find("count", "1")
     result = find("name", "Reign Monitor")
-    Path("out/virtual/ReignLauncherSearch.png").write_bytes(adb("exec-out", "screencap", "-p"))
+    subprocess.run(["bash", ".github/scripts/screenshot.sh", "ReignLauncherSearch"], check=True)
     tap(result)
     for _ in range(15):
         if re.search(r"mCurrentFocus=.*org\.reignos\.monitor/", shell("dumpsys", "window", "displays")):
             print("ReignLauncher: list, package search and opening Reign Monitor passed")
             return
         time.sleep(0.4)
-    Path("out/virtual/AfterTap.png").write_bytes(adb("exec-out", "screencap", "-p"))
+    subprocess.run(["bash", ".github/scripts/screenshot.sh", "AfterTap"], check=True)
     print([line for line in shell("dumpsys", "window", "displays").splitlines() if "mCurrentFocus" in line])
     print(shell("logcat", "-d", "-t", "35", "ActivityTaskManager:I", "AndroidRuntime:E", "*:S"))
     raise RuntimeError("O Monitor não recebeu foco")

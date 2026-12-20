@@ -47,6 +47,6 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: avd-api${{ inputs.api }}-${{ github.sha }}-${{ github.run_attempt }}
-          path: out/virtual/*.png
+          path: out/virtual/
           if-no-files-found: warn
           retention-days: 3

@@ -55,8 +55,9 @@ smoke() {
         return 1
     fi
     emu shell pidof "$package"
-    emu exec-out screencap -p > "out/virtual/$app.png"
-    file "out/virtual/$app.png" | grep 'PNG image data'
+    bash .github/scripts/screenshot.sh "$app"
+    emu shell dumpsys gfxinfo "$package" framestats > "out/virtual/$app.frames"
+    grep -E 'Total frames rendered|Janky frames|percentile:' "out/virtual/$app.frames" || true
     emu shell dumpsys meminfo "$package" | grep -E 'TOTAL PSS|TOTAL RSS'
 }
 smoke ReignMonitor org.reignos.monitor/.MonitorActivity
