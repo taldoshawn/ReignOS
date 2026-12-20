@@ -8,7 +8,7 @@ export ANDROID_AVD_HOME="$RUNNER_TEMP/avds"
 mkdir -p "$ANDROID_AVD_HOME" out/virtual
 case "$REIGN_API" in
     35) platform=android-35; tag=default; rev=2; gpu=swiftshader ;;
-    37) platform=android-37.0; tag=google_apis; rev=8; gpu=swiftshader
+    37) platform=android-37.0; tag=google_apis; rev=7; gpu=swiftshader
         ;;
     *) exit 2 ;;
 esac
