@@ -21,7 +21,9 @@ class HomeTests(unittest.TestCase):
         with patch.object(v, "verify_device") as guard, patch.object(v, "shell") as adb:
             adb.side_effect = [v.REIGN, "Success", original, "", original,
                                "mCurrentFocus=Window{abcdef u0 com.home/.Main}"]
-            v.check_home("restore", original)
+            with patch.object(v, "wait_visible_home") as visible:
+                v.check_home("restore", original)
+                visible.assert_called_once_with(v.component(original))
             guard.assert_called_once()
             self.assertEqual(adb.call_args_list[1].args[-1], original)
             self.assertIn("KEYCODE_HOME", adb.call_args_list[3].args)
@@ -42,8 +44,25 @@ class HomeTests(unittest.TestCase):
             adb.side_effect = [v.REIGN, "Success", "", "No activity found", chooser, resolved, "",
                                resolved, "mCurrentFocus=Window{u0 " + chooser + "}",
                                resolved, "mCurrentFocus=null", resolved, focus]
-            v.check_home("restore", original)
+            with patch.object(v, "wait_visible_home") as visible:
+                v.check_home("restore", original)
+                visible.assert_called_once_with(v.component(original))
             out.assert_called_once_with("HOME resolvida e em foco", v.component(original))
+
+    def test_old_frame_before_launcher(self):
+        previous = v.ET.fromstring('<hierarchy><node package="org.reignos.monitor" /></hierarchy>')
+        current = v.ET.fromstring('<hierarchy><node package="com.android.launcher3" /></hierarchy>')
+        expected = "com.android.launcher3/.Launcher"
+        with patch.object(v, "ui_trees", return_value=iter([previous, current])), \
+                patch.object(v.time, "sleep"), patch.object(v, "wait_home") as focus:
+            v.wait_visible_home(expected)
+            focus.assert_called_once_with(expected, focus=True)
+
+    def test_wrong_window_does_not_count_as_home(self):
+        wrong = v.ET.fromstring('<hierarchy><node package="org.reignos.monitor" /></hierarchy>')
+        with patch.object(v, "ui_trees", return_value=iter([wrong, v.ET.fromstring("<hierarchy/>")])):
+            with self.assertRaises(RuntimeError):
+                v.wait_visible_home("com.android.launcher3/.Launcher")
 
     def test_permanent_chooser_fails(self):
         chooser = "android/com.android.internal.app.ResolverActivity"
