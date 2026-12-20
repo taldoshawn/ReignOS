@@ -10,7 +10,6 @@ import android.os.Bundle;
 import android.os.SystemClock;
 import android.util.Log;
 import android.view.View;
-import android.view.WindowInsets;
 import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.util.Locale;
@@ -55,11 +54,8 @@ public final class BootPreview extends Activity {
     }
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
-        getWindow().setDecorFitsSystemWindows(false);
-        getWindow().getDecorView().post(() -> {
-            if (getWindow().getInsetsController()!=null)
-                getWindow().getInsetsController().hide(WindowInsets.Type.systemBars());
-        });
+        // API 35 already draws edge to edge. Keep navigation available so that
+        // the first-use immersive confirmation cannot steal focus from the test.
         new Thread(() -> {
             try { load(); }
             catch (IOException ex) { throw new IllegalStateException(ex); }
