@@ -10,3 +10,5 @@ Leia AGENTS.md e PROJECT_STATE.md. Trabalhe sozinho por padrão, no máximo dois
 4. Ampliar testes de interface com instrumentação independente da resolução e repetir as medições de memória. Não converter falhas de coleta em zeros. Manter o histórico em TEST_RESULTS.md.
 
 Referências úteis — aac5a11 fixa árvores, 18c6696 compila o kernel, 8482a3d integra produtos, 99dc99d valida OTA, b817000 inclui frames e sincronização, 4be7cc5 adapta o teste de toque. As execuções e artefatos estão em [Actions](https://github.com/taldoshawn/ReignOS/actions).
+
+Último bloqueio virtual — consultar TEST_RESULTS.md antes de repetir a execução 50634437951. O teste manual API 37 requer investigação do driver virtual. A CI de componentes está verde na revisão 0a84fec. O relatório de inventário já existe em scripts/kernel_report.py. O carregamento e a ABI dos .ko continuam pendentes.

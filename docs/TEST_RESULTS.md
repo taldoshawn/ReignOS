@@ -22,3 +22,18 @@ Rodadas do repositório público taldoshawn/ReignOS. Os números das execuções
 - [50579673409](https://github.com/taldoshawn/ReignOS/actions/runs/50579673409) — screenshot do convidado 37.0 r6 abortou com hasReadColorBufferDma. Captura pela console funcionou, mas a [rodada seguinte](https://github.com/taldoshawn/ReignOS/actions/runs/50579953210) mostrou falha também no mapper.ranchu do emulador ao persistir TaskSnapshot. Mantivemos o registro e passamos ao pacote oficial 37.2 r8.
 
 Para números e metodologia ver [benchmarks](BENCHMARKS.md). Nenhuma rodada atesta aptidão para uso diário.
+
+## Continuação da validação
+
+A [CI em 0a84fec](https://github.com/taldoshawn/ReignOS/actions/runs/50634436953) passou com 19 testes Python, nove Rust e 20 verificações Java. O relatório de kernel em 6f5dbd0 foi exercitado contra a Image, Module.symvers e listas oficiais.
+
+| Android 17 no AVD | Resultado |
+|---|---|
+| [50633059972](https://github.com/taldoshawn/ReignOS/actions/runs/50633059972) | Monitor e Launcher iniciados. CLI Android analisou 9 e 11 quadros elegíveis nos dois dumps. Launcher ausente ao iniciar o teste de toques após a preparação do compilador. |
+| [50633388293](https://github.com/taldoshawn/ReignOS/actions/runs/50633388293) | Mudar a ordem e manter a tela ligada não resolveu o aborto no mapper.ranchu ao persistir a miniatura. |
+| [50633664579](https://github.com/taldoshawn/ReignOS/actions/runs/50633664579) | GPU off, lista visível, falha no comando de toque seguinte. |
+| [50633946126](https://github.com/taldoshawn/ReignOS/actions/runs/50633946126) | Abrir o Monitor pela pesquisa funcionou, seguido de aborto gráfico no sistema convidado. |
+| [50634169586](https://github.com/taldoshawn/ReignOS/actions/runs/50634169586) | HOME real, transição ainda em curso na captura de lista e busca sem texto. |
+| [50634437951](https://github.com/taldoshawn/ReignOS/actions/runs/50634437951) | HOME real após espera, foco, lista, busca e abertura passaram. A etapa posterior falhou em hasReadColorBufferDma. Resultado global reprovado. |
+
+Estes testes não medem desempenho físico. O problema afeta o driver virtual inclusive na revisão 37.2. Os resultados de execuções distintas não equivalem a uma rodada integral aprovada. A passagem da API 35 refere-se à revisão 0df5db8.

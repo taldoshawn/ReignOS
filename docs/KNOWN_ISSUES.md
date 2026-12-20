@@ -6,3 +6,5 @@
 - O Monitor não mede potência da tomada. A CLI pode reportar métricas ausentes sob SELinux. O desktop nativo depende de isolamento não disponível na configuração atual.
 - Launcher limitado ao usuário atual e apps visíveis ao PackageManager. Perfis de trabalho, acessibilidade completa, sessões longas, multitarefa e troca da HOME padrão não foram validados. Os APKs são de teste e não têm chave de atualização persistente.
 - Cada execução pública tem retenção curta. Se expirar, reproduzir pela revisão. Imagens upstream rotativas podem sair do catálogo e exigir nova análise. A configuração do runner e o SDK Manager mudam independentemente dos pins.
+
+Atualização em 0a84fec — o AVD 37.2 r8 também pode abortar no mapper.ranchu ao salvar uma miniatura de tarefa. A troca de HOME foi exercitada apenas em AVD. A próxima investigação deve isolar esse defeito com duas atividades padrão do sistema e uma imagem ou versão de emulator diferente, antes de atribuir a causa aos aplicativos. Não excluir verificações de foco ou aceitar o aborto como sucesso.

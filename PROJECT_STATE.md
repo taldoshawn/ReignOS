@@ -13,3 +13,5 @@
 | Demais funções | Planejadas ou investigadas. Ver ROADMAP.md. Nenhum ganho de memória ou bateria no fogos foi demonstrado. |
 
 Veja [resultados](docs/TEST_RESULTS.md), [limitações](docs/KNOWN_ISSUES.md) e [continuidade](docs/SESSION_HANDOFF.md).
+
+A CI de componentes passou em 0a84fec. O teste completo do AVD Android 17 segue reprovado por aborto em mapper.ranchu após a navegação. Ver docs/TEST_RESULTS.md. O auditor de inventário conferiu 14.237 símbolos e os nomes dos sete módulos do recovery.
