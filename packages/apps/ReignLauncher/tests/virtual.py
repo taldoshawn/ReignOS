@@ -48,8 +48,7 @@ def tap(node):
     time.sleep(0.6)
 
 
-def main():
-    verify_device()
+def accessibility_flow():
     tap(find("mode"))
     find("more")
     tap(find("search"))
@@ -58,6 +57,30 @@ def main():
     result = find("name", "Reign Monitor")
     subprocess.run(["bash", ".github/scripts/screenshot.sh", "ReignLauncherSearch"], check=True)
     tap(result)
+
+def pixel6_flow():
+    # Fixed AOSP Pixel 6, API 37.2 r8. No dependency on uiautomator dump output.
+    if "1080x2400" not in shell("wm", "size"):
+        raise RuntimeError("Unexpected AVD dimensions")
+    if "org.reignos.launcher/" not in shell("dumpsys", "window", "displays"):
+        raise RuntimeError("Launcher absent")
+    shell("input", "tap", "1000", "735")
+    time.sleep(1)
+    subprocess.run(["bash", ".github/scripts/screenshot.sh", "List"], check=True)
+    shell("input", "tap", "380", "570")
+    time.sleep(1)
+    shell("input", "text", "org.reignos.monitor")
+    time.sleep(2)
+    subprocess.run(["bash", ".github/scripts/screenshot.sh", "ReignLauncherSearch"], check=True)
+    shell("input", "tap", "350", "655")
+
+
+def main():
+    verify_device()
+    if os.environ.get("REIGN_API") == "37":
+        pixel6_flow()
+    else:
+        accessibility_flow()
     for _ in range(15):
         if re.search(r"mCurrentFocus=.*org\.reignos\.monitor/", shell("dumpsys", "window", "displays")):
             print("ReignLauncher: list, package search and opening Reign Monitor passed")

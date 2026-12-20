@@ -75,8 +75,8 @@ emu push reign/core/target/x86_64-linux-android/release/reignctl "$cli"
 emu shell chmod 700 "$cli"
 emu shell "$cli" snapshot | tee "$RUNNER_TEMP/snapshot.json"
 jq -e '.schema == 1 and (.mem_total_kib | type == "number") and .mem_total_kib > 0' "$RUNNER_TEMP/snapshot.json"
-python3 packages/apps/ReignLauncher/tests/virtual.py
 for dump in out/virtual/*.frames; do
     emu shell -T "$cli" frames < "$dump" | tee "$dump.json"
     jq -e '.source == "hwui" and .frames > 0' "$dump.json"
 done
+python3 packages/apps/ReignLauncher/tests/virtual.py
