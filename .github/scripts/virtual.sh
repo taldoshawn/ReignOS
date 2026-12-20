@@ -70,9 +70,17 @@ if [[ "${REIGN_CONTROL:-false}" == true ]]; then
     echo "Control completed. No ReignOS binaries tested."
     exit 0
 fi
+home_test=packages/apps/ReignLauncher/tests/virtual.py
+if [[ "$REIGN_API" == 35 ]]; then
+    original=$(python3 "$home_test" original)
+    echo "Initial HOME $original" | tee out/virtual/home.log
+fi
 for app in ReignLauncher ReignMonitor; do
     emu install "out/apps/$app.apk"
 done
+if [[ "$REIGN_API" == 35 ]]; then
+    emu shell cmd locale set-app-locales org.reignos.launcher --user 0 --locales pt-BR
+fi
 smoke() {
     local app=$1 component=$2
     local package=${component%/*}
@@ -96,7 +104,10 @@ smoke() {
     emu shell dumpsys meminfo "$package" | grep -E 'TOTAL PSS|TOTAL RSS'
 }
 smoke ReignLauncher org.reignos.launcher/.HomeActivity
-python3 packages/apps/ReignLauncher/tests/virtual.py
+if [[ "$REIGN_API" == 35 ]]; then
+    python3 "$home_test" active | tee -a out/virtual/home.log
+fi
+python3 "$home_test"
 smoke ReignMonitor org.reignos.monitor/.MonitorActivity
 
 # O AVD não emula o chipset ARM. Compilar a mesma CLI para seu ABI x86_64.
@@ -115,11 +126,19 @@ for dump in out/virtual/*.frames; do
     emu shell -T "$cli" frames < "$dump" | tee "$dump.json"
     jq -e '.source == "hwui" and .frames > 0' "$dump.json"
 done
+if [[ "$REIGN_API" == 35 ]]; then
+    python3 "$home_test" restore "$original" | tee -a out/virtual/home.log
+    bash .github/scripts/screenshot.sh RestoredHome
+fi
 # A successful activity launch alone does not exclude a subsequent system crash.
 sleep 5
 test "$(emu shell pidof system_server)" = "$server"
 emu shell logcat -d -b crash > "$RUNNER_TEMP/crashes.txt"
 if grep -E 'hasReadColorBufferDma|FATAL EXCEPTION|Fatal signal|Abort message' "$RUNNER_TEMP/crashes.txt"; then
+    exit 1
+fi
+emu shell logcat -b events -d > "$RUNNER_TEMP/events.txt"
+if grep -E 'am_anr|am_crash|am_watchdog' "$RUNNER_TEMP/events.txt"; then
     exit 1
 fi
 echo "Stable system_server throughout the test"
