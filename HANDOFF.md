@@ -1,8 +1,8 @@
 # RETOMAR DAQUI
 
-- Acompanhar [AVD 50636048806](https://github.com/taldoshawn/ReignOS/actions/runs/50636048806) e [CI 50636046181](https://github.com/taldoshawn/ReignOS/actions/runs/50636046181) em d9bac7d. A tentativa 50635655500 falhou. Ver KNOWN_ISSUES.md.
+- Acompanhar [AVD 50636364725](https://github.com/taldoshawn/ReignOS/actions/runs/50636364725) e [CI 50636363577](https://github.com/taldoshawn/ReignOS/actions/runs/50636363577) em b7c094b. A tentativa 50635655500 falhou. Ver KNOWN_ISSUES.md.
 Em fea3ae7 foi enviado o coletor. Iniciadas [compilação do kernel 50635442436](https://github.com/taldoshawn/ReignOS/actions/runs/50635442436) e [CI 50635441122](https://github.com/taldoshawn/ReignOS/actions/runs/50635441122). Conferir gh run view 50635442436 antes de repetir. Recuperar module-evidence.json e Module.symvers do mesmo artefato.
-- Último marco concluído — continuidade na raiz e inventário de 60 módulos. Último commit técnico de referência d9bac7d. Base documental 3666a03.
+- Último marco concluído — continuidade na raiz e inventário de 60 módulos. Último commit técnico de referência b7c094b. Base documental 3666a03.
 - Tarefa atual — 1. A etapa pendente é capturar metadados dos .ko reais no runner antes de seu descarte. Arquivos kernel/build.sh, scripts/kernel_report.py, .github/workflows/kernel-config.yml e tests/test_kernel.py.
 - Comandos — git fetch origin, git log -10 --oneline origin/main, gh run list --limit 15, python3 -m unittest discover -s tests, python3 scripts/audit.py.
 - Passaram [componentes 50634436953](https://github.com/taldoshawn/ReignOS/actions/runs/50634436953) e [kernel 50579333896](https://github.com/taldoshawn/ReignOS/actions/runs/50579333896). Falhou [AVD 50634437951](https://github.com/taldoshawn/ReignOS/actions/runs/50634437951). Verificar execuções no início desta seção.
