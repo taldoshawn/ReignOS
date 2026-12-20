@@ -12,6 +12,7 @@ import android.os.Bundle;
 import android.os.Debug;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.PowerManager;
 import android.provider.Settings;
 import android.view.Gravity;
 import android.widget.*;
@@ -28,7 +29,7 @@ public final class MonitorActivity extends Activity {
     private final Runnable tick = this::refresh;
     private LinearLayout root;
     private ProgressBar capacity;
-    private TextView memory, detail, charge, electrical, status, time;
+    private TextView memory, detail, charge, electrical, status, time, thermal, display;
     private Switch follow;
 
     private int dp(int n) { return Math.round(n * getResources().getDisplayMetrics().density); }
@@ -101,6 +102,11 @@ public final class MonitorActivity extends Activity {
         charge = label(battery, "", 24, LIGHT, 7);
         electrical = label(battery, "", 16, LIGHT, 6);
         status = label(battery, "", 14, MUTED, 7);
+        LinearLayout gaming = section("JOGOS  /  SISTEMA");
+        display = label(gaming, "", 21, LIGHT, 7);
+        thermal = label(gaming, "", 16, LIGHT, 6);
+        label(gaming, "A taxa da tela pode mudar conforme o aplicativo. Ela não mede os FPS do jogo.",
+                14, MUTED, 7);
         follow = new Switch(this);
         follow.setText("Atualizar a cada 5 segundos");
         follow.setTextSize(16);
@@ -116,6 +122,8 @@ public final class MonitorActivity extends Activity {
         read.setOnClickListener(v -> refresh());
         root.addView(read);
         label(root, "CONFIGURAÇÕES DO ANDROID", 12, MUTED, 20).setLetterSpacing(0.08f);
+        action("Tela e taxa de atualização", Settings.ACTION_DISPLAY_SETTINGS);
+        action("Tela inicial", Settings.ACTION_HOME_SETTINGS);
         action("Economia de bateria", Settings.ACTION_BATTERY_SAVER_SETTINGS);
         action("Privacidade", Settings.ACTION_PRIVACY_SETTINGS);
         action("VPN", Settings.ACTION_VPN_SETTINGS);
@@ -136,6 +144,26 @@ public final class MonitorActivity extends Activity {
         capacity.setProgress(m.totalMem > 0 ? (int) (1000d * m.availMem / m.totalMem) : 0);
         detail.setText(String.format(locale, "%s  ·  PSS do Monitor %.1f MiB",
                 m.lowMemory ? "Memória baixa" : "Acima do limite de alerta", Debug.getPss() / 1024d));
+        // onResume can run before the root view is attached to the display.
+        android.view.Display screen = Build.VERSION.SDK_INT >= 30
+                ? getDisplay() : getWindowManager().getDefaultDisplay();
+        float rate = screen == null ? 0 : screen.getRefreshRate();
+        display.setText(rate > 0 && Float.isFinite(rate)
+                ? String.format(locale, "Tela  ·  %.1f Hz", rate) : "Tela  ·  indisponível");
+        PowerManager power = getSystemService(PowerManager.class);
+        String state;
+        switch (power.getCurrentThermalStatus()) {
+            case PowerManager.THERMAL_STATUS_NONE: state = "sem restrição"; break;
+            case PowerManager.THERMAL_STATUS_LIGHT: state = "leve"; break;
+            case PowerManager.THERMAL_STATUS_MODERATE: state = "moderada"; break;
+            case PowerManager.THERMAL_STATUS_SEVERE: state = "severa"; break;
+            case PowerManager.THERMAL_STATUS_CRITICAL: state = "crítica"; break;
+            case PowerManager.THERMAL_STATUS_EMERGENCY: state = "emergência"; break;
+            case PowerManager.THERMAL_STATUS_SHUTDOWN: state = "desligamento"; break;
+            default: state = "indisponível";
+        }
+        thermal.setText("Restrição térmica  ·  " + state + "\nEconomia de bateria  ·  "
+                + (power.isPowerSaveMode() ? "ativa" : "inativa"));
         time.setText("Android " + Build.VERSION.RELEASE + "   ·   Leitura às "
                 + DateFormat.getTimeInstance(DateFormat.MEDIUM).format(new Date()));
         Intent info = registerReceiver(null, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
