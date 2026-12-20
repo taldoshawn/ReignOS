@@ -65,12 +65,12 @@ def pixel6_flow():
     if "org.reignos.launcher/" not in shell("dumpsys", "window", "displays"):
         raise RuntimeError("Launcher absent")
     shell("input", "tap", "1000", "735")
-    time.sleep(1)
+    time.sleep(3)
     subprocess.run(["bash", ".github/scripts/screenshot.sh", "List"], check=True)
     shell("input", "tap", "380", "570")
-    time.sleep(1)
+    time.sleep(3)
     shell("input", "text", "org.reignos.monitor")
-    time.sleep(2)
+    time.sleep(4)
     subprocess.run(["bash", ".github/scripts/screenshot.sh", "ReignLauncherSearch"], check=True)
     shell("input", "tap", "350", "655")
 

@@ -8,7 +8,7 @@ export ANDROID_AVD_HOME="$RUNNER_TEMP/avds"
 mkdir -p "$ANDROID_AVD_HOME" out/virtual
 case "$REIGN_API" in
     35) platform=android-35; rev=2; gpu=swiftshader ;;
-    37) platform=android-37.2; rev=8; gpu=off ;;
+    37) platform=android-37.2; rev=8; gpu=swiftshader ;;
     *) exit 2 ;;
 esac
 image="system-images;$platform;default;x86_64"
@@ -50,6 +50,7 @@ smoke() {
     local package=${component%/*}
     if [[ "$app" == ReignLauncher ]]; then
         emu shell cmd package set-home-activity "$component"
+        sleep 10
         emu shell am start -W -a android.intent.action.MAIN -c android.intent.category.HOME -n "$component" | tee "$RUNNER_TEMP/start.txt"
     else
         emu shell am start -W -n "$component" | tee "$RUNNER_TEMP/start.txt"
