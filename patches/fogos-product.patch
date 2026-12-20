@@ -2,7 +2,7 @@
 +++ b/lineage_fogos.mk
 @@ -14,2 +14,3 @@
  # Inherit some common Lineage stuff.
-+TARGET_UNOFFICIAL_BUILD_ID := ReignOS-0.2-dev
++TARGET_UNOFFICIAL_BUILD_ID := ReignOS-0.3-dev
  $(call inherit-product, vendor/lineage/config/common_full_phone.mk)
 @@ -22,7 +23,4 @@
  
