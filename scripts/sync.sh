@@ -46,3 +46,7 @@ fi
 "$launcher" sync -c --no-clone-bundle --no-tags -j2 "${projects[@]}"
 python3 "$here/scripts/sources.py" verify .repo/reign.xml --tree "$PWD"
 python3 "$here/scripts/integrate.py" "$PWD"
+if [[ "$mode" == full ]]; then
+    heads=".repo/reign-heads-$(date -u +%Y%m%dT%H%M%SZ)-$$.json"
+    python3 "$here/scripts/sources.py" verify .repo/reign.xml --tree "$PWD" --full-heads "$heads"
+fi

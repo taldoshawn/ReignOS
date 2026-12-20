@@ -54,3 +54,5 @@ Iniciada [CI 50639238559](https://github.com/taldoshawn/ReignOS/actions/runs/506
 [CI 50639693877](https://github.com/taldoshawn/ReignOS/actions/runs/50639693877) aprovada em 3227555. O verificador de produto passou em duas estruturas de teste locais com os APKs recompilados e as CLIs reais para ARM64 e x86_64. A troca do APK do Monitor pelo Launcher foi rejeitada. 20 verificações Java passaram. javac ainda avisa sobre APIs obsoletas. Sem imagem de produto Soong.
 
 Em bd24c00 [CI 50639792665](https://github.com/taldoshawn/ReignOS/actions/runs/50639792665) aprovada e [regressão API 35 50639803042](https://github.com/taldoshawn/ReignOS/actions/runs/50639803042) iniciada.
+
+Na tarefa 5, verificação de checkout completo implementada em scripts/sources.py e scripts/sync.sh. O manifesto composto apresentou 1.246 projetos. Os sete repositórios presentes no sync mínimo passaram individualmente. O teste negativo com --full-heads sobre a árvore mínima falhou em android ausente e não deixou relatório parcial. Teste de resolução de tag local, revisão divergente e projeto ausente passou. 29 testes Python. Falta testar a árvore integral.

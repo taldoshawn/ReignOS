@@ -78,6 +78,27 @@ class SourcesTest(unittest.TestCase):
         self.assertEqual(changes, [f"android: {before} -> " + "1" * 40])
         self.assertEqual(projects["android"]["revision"], before)
 
+    def test_resolved_heads(self):
+        import subprocess
+        root = self.folder / "project"
+        git = ["git", "-C", str(root)]
+        subprocess.run(["git", "init", "-q", root], check=True)
+        subprocess.run(git + ["-c", "user.name=Test", "-c", "user.email=test@example.invalid",
+                              "-c", "commit.gpgSign=false", "commit", "-qm", "one", "--allow-empty"],
+                       check=True)
+        head = subprocess.check_output(git + ["rev-parse", "HEAD"], text=True).strip()
+        subprocess.run(git + ["tag", "version"], check=True)
+        xml = self.folder / "manifest.xml"
+        xml.write_text('<manifest><remote name="aosp" revision="refs/tags/version"/>'
+                       '<default remote="aosp"/><project name="project"/></manifest>')
+        self.assertEqual(sources.full_heads(self.folder, xml), {"project": head})
+        with self.assertRaisesRegex(ValueError, "ausente"):
+            sources.checkout_revision(self.folder, "missing", head)
+        with patch("scripts.sources.subprocess.check_output",
+                   return_value=f"{root}\n{head}\n{'0' * 40}\n"):
+            with self.assertRaisesRegex(ValueError, "divergente"):
+                sources.checkout_revision(self.folder, "project", head)
+
 
 if __name__ == "__main__":
     unittest.main()

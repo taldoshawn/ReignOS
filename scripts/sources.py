@@ -127,6 +127,32 @@ def verify_tree(projects, tree):
         raise ValueError("grafo de dependências divergente")
 
 
+def checkout_revision(tree, path, revision):
+    """Reject missing projects, accidental parent repos and divergent HEADs."""
+    root = (tree / path).resolve()
+    if not root.is_relative_to(tree.resolve()) or not (root / ".git").exists():
+        raise ValueError(f"{path}: checkout ausente ou fora da árvore")
+    top, head, expected = subprocess.check_output(
+        ["git", "-C", str(root), "rev-parse", "--show-toplevel", "HEAD", revision + "^{commit}"],
+        text=True, timeout=30).splitlines()
+    if Path(top).resolve() != root or head != expected or not SHA.fullmatch(head):
+        raise ValueError(f"{path}: HEAD divergente de {revision}")
+    return head
+
+
+def full_heads(tree, filename):
+    """Call after verify(). Record only paths and resolved Git commit IDs."""
+    root = ET.parse(filename).getroot()
+    remotes = {n.get("name"): n.get("revision") for n in root.findall("remote")}
+    default = root.find("default").get("remote")
+    result = {}
+    for node in root.findall("project"):
+        path = node.get("path", node.get("name"))
+        revision = node.get("revision") or remotes[node.get("remote", default)]
+        result[path] = checkout_revision(tree, path, revision)
+    return result
+
+
 def query(item):
     name, refs = item
     base = "https://android.googlesource.com/" if name == AOSP_TOOLS else "https://github.com/"
@@ -166,15 +192,24 @@ def main():
     verify_cmd = commands.add_parser("verify")
     verify_cmd.add_argument("xml", type=Path)
     verify_cmd.add_argument("--tree", type=Path)
+    verify_cmd.add_argument("--full-heads", type=Path, help="conferir todos os HEADs e criar JSON novo")
     commands.add_parser("upstream").add_argument("--all", action="store_true")
     args = parser.parse_args()
     projects = check()
     print(f"{len(projects)} caminhos fixados. Manifesto LineageOS {projects['android']['revision']}")
     if args.command == "verify":
         print(f"{verify(projects, args.xml)} projetos na composição Linux")
+        if args.full_heads and not args.tree:
+            parser.error("--full-heads exige --tree")
         if args.tree:
             verify_tree(projects, args.tree)
             print("HEADs do checkout mínimo e dependências conferidos")
+            if args.full_heads:
+                heads = full_heads(args.tree, args.xml)
+                with args.full_heads.open("x") as out:
+                    json.dump(heads, out, indent=2, sort_keys=True)
+                    out.write("\n")
+                print(f"{len(heads)} HEADs conferidos em {args.full_heads}")
     elif args.command == "upstream":
         paths = projects.keys() if args.all else WATCH
         changes = upstream(projects, paths)
