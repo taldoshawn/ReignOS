@@ -61,9 +61,9 @@ smoke() {
     grep -E 'Total frames rendered|Janky frames|percentile:' "out/virtual/$app.frames" || true
     emu shell dumpsys meminfo "$package" | grep -E 'TOTAL PSS|TOTAL RSS'
 }
-smoke ReignMonitor org.reignos.monitor/.MonitorActivity
 smoke ReignLauncher org.reignos.launcher/.HomeActivity
 python3 packages/apps/ReignLauncher/tests/virtual.py
+smoke ReignMonitor org.reignos.monitor/.MonitorActivity
 
 # O AVD não emula o chipset ARM. Compilar a mesma CLI para seu ABI x86_64.
 export RUSTUP_TOOLCHAIN=1.89.0
