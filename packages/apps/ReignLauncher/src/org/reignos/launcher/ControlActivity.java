@@ -238,9 +238,11 @@ public final class ControlActivity extends Activity {
         card.setPadding(dp(15), dp(13), dp(15), dp(15));
         LinearLayout top = row();
         top.addView(icon(mark, accent, 36, 5));
-        top.addView(new View(this), flex(0));
+        // The gap distributes width only. A generic WRAP_CONTENT view can
+        // consume the full ScrollView height on the weighted measure pass.
+        top.addView(new android.widget.Space(this), new LayoutParams(0, 0, 1f));
         top.addView(icon(Mark.ARROW, SOFT, 22, 2));
-        card.addView(top);
+        card.addView(top, MATCH_PARENT, dp(36));
         add(card, title, 9);
         add(card, detail, 3);
         action(card, 26, run, bg, bg == PANEL ? 0xff161e31 : 0xff17243d);
