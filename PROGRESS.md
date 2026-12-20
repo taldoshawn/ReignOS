@@ -26,3 +26,5 @@ A verificação local de produtos passou nas revisões fixadas, incluindo aplica
 Passaram [integração 50635832390](https://github.com/taldoshawn/ReignOS/actions/runs/50635832390) e [CI 50635832044](https://github.com/taldoshawn/ReignOS/actions/runs/50635832044) em 889df6b. AVD 50635655500 falhou novamente. Ver KNOWN_ISSUES.md.
 
 [50636048806](https://github.com/taldoshawn/ReignOS/actions/runs/50636048806) falhou com o mesmo aborto após a busca. CI 50636046181 aprovada. Próxima experiência do AVD isola GLDirectMem e Vulkan em conjunto com o alocador.
+
+Verificação cruzada [registrada em JSON](docs/recovery-abi-18c6696.json) com a Image e Module.symvers de 50579333896 e o vendor_boot da OTA oficial de 19/12. Sete módulos de recovery, 583 versões de símbolos conferidas, uma dependência declarada, zero diferenças detectadas nesse escopo. Não houve carregamento. O teste dos 60 objetos da nova compilação é independente.

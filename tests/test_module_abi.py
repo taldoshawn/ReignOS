@@ -33,3 +33,25 @@ class ABI(unittest.TestCase):
         for key in ("header", "vermagic", "sha256"):
             self.data["modules"][1][key] = ""
             self.assertTrue(self.validate())
+
+
+class Recovery(unittest.TestCase):
+    def test_newc(self):
+        import sys
+        from pathlib import Path
+        from unittest.mock import patch
+        with patch.object(sys, "path", [str(Path("scripts").resolve()), *sys.path]):
+            from recovery_abi import entries
+
+        def record(name, body):
+            fields = [0] * 13
+            fields[6], fields[11] = len(body), len(name) + 1
+            header = b"070701" + "".join(f"{i:08x}" for i in fields).encode()
+            data = header + name + b"\0"
+            data += bytes(-len(data) % 4) + body
+            return data + bytes(-len(data) % 4)
+
+        data = record(b"lib/modules/test.ko", b"binary")
+        self.assertEqual(list(entries(data + record(b"TRAILER!!!", b""))), [("test.ko", b"binary")])
+        with self.assertRaises(ValueError):
+            list(entries(data[:-4]))

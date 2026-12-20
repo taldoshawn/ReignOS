@@ -1,0 +1,26 @@
+{
+  "kernel": {
+    "sha256": "db3e16df0260956391ee987b5205f33a709414fce345b28cec27ddbbde13a9d1",
+    "image_bytes": 39328256,
+    "modules": 60,
+    "recovery": 7,
+    "exports": 14237,
+    "module_layout": "0x46c76767"
+  },
+  "reference_modules": 7,
+  "release": "5.4.302-moto-gd38029118fc8",
+  "vermagic": "5.4.302-moto-gd38029118fc8 SMP preempt mod_unload modversions aarch64",
+  "checked_versions": 583,
+  "declared_edges": 1,
+  "weak_imports": [],
+  "dependency_order": [
+    "chipone_tddi_v2_mmi",
+    "exfat",
+    "ilitek_v3_mmi",
+    "mmi_smbcharger_iio",
+    "mmi_annotate",
+    "sensors_class",
+    "mmi_info"
+  ],
+  "issues": []
+}
