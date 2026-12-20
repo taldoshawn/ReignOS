@@ -80,6 +80,7 @@ for app in ReignLauncher ReignMonitor; do
 done
 if [[ "$REIGN_API" == 35 ]]; then
     emu shell cmd locale set-app-locales org.reignos.launcher --user 0 --locales pt-BR
+    emu shell cmd locale set-app-locales org.reignos.monitor --user 0 --locales pt-BR
 fi
 smoke() {
     local app=$1 component=$2
