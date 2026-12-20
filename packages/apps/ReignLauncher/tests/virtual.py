@@ -229,6 +229,13 @@ def launch_panel(activity, heading, name):
     find(value=heading, activity=activity)
     if activity == ROOT:
         find(value="Acesso desativado", activity=activity)
+    if activity == CONTROL:
+        # The heading alone does not catch a tile that fills the whole screen.
+        for label in ("Internet", "Bluetooth", "Abrir painel de som", "VPN"):
+            node = find(value=label, activity=activity)
+            x1, y1, x2, y2 = map(int, re.findall(r"\d+", node.get("bounds")))
+            if x1 >= x2 or y1 >= y2:
+                raise RuntimeError("Controle fora da área visível: " + label)
     capture(name, activity)
 
 
