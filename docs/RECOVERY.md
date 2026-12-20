@@ -1,0 +1,7 @@
+# Segurança e recuperação
+
+Não há procedimento validado para instalar ou migrar sem apagar dados. O telefone principal permanece fora dos testes. Não grave Image, boot, vendor_boot, dtbo ou vbmeta. Não altere o slot, a criptografia, o recovery, o firmware ou o estado do bootloader. O ZIP oficial usado como referência não restaura necessariamente a instalação modificada do proprietário.
+
+A/B compartilha dados. Snapshots Virtual A/B têm estado de atualização e mesclagem. O outro slot não é um backup independente. A troca de chaves pode impedir atualização ou inicialização, inclusive de aplicativos assinados com a chave anterior. Não tente contornar essas verificações.
+
+Nos testes virtuais, recrie o AVD descartável. Na árvore de fontes, use a reversão descrita em BUILD.md. Para ensaio físico futuro, exigir aparelho reserva, backup externo com restauração ensaiada, credenciais e códigos de recuperação guardados pelo proprietário, firmware e ferramentas oficiais compatíveis com SKU e anti-rollback e uma estação de resgate disponível. Interromper diante de dúvida sobre partições, chave ou versão. Validar primeiro instalação limpa, depois reinicializações, perda de energia durante atualização, retomada e recuperação. Não há recomendação de uso diário sem os testes do ROADMAP.

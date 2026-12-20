@@ -1,0 +1,9 @@
+# Inspeção de OTA
+
+O [catálogo](../reign/updater/fogos.json) conserva os hashes publicados pela LineageOS em 19/12/2026. O script aceita somente o ZIP fixado, permite retomada com curl e verifica SHA-256, tamanho e assinatura de arquivo completo usando [update_verifier](https://github.com/LineageOS/update_verifier/tree/9ffcf56a0fe152467da2971f0e6b2b79a42f7890) e a chave pública oficial fixada. O [procedimento oficial](https://wiki.lineageos.org/verifying-builds/) orienta a verificação.
+
+Depois verifica identidade fogos, A/B, API 37, payload CrAU v2, FILE_HASH e METADATA_HASH. Interpreta o protobuf de update_engine e verifica snapshots. O extrator suporta somente operações completas contíguas REPLACE, REPLACE_BZ e REPLACE_XZ das quatro imagens selecionadas. Confere hashes de operações e compara o SHA-256 final tanto com o payload quanto com o catálogo. Não faz extração arbitrária de caminhos. [Resultado](ota-20261219.json) e [execução](https://github.com/taldoshawn/ReignOS/actions/runs/50579676386).
+
+**A referência falha na política de instalação.** O workflow fica verde se reproduzir o diagnóstico conhecido de flags 3. Consulte [auditoria](AUDIT.md). Não há validação independente da assinatura interna de update_engine, cadeia AVB completa, autorização para distribuir firmware ou criação de nova OTA.
+
+Um canal ReignOS exigirá chaves próprias separadas para APK, payload, pacote e AVB, armazenadas fora do Git e dos runners de PR, com cópias protegidas, controle de acesso e procedimento de rotação testado. Gerar a partir de target_files assinados, verificar versão, SKU, partições e rollback, validar a mesclagem dos snapshots e testar recuperação antes de cada promoção. Incrementais dependem do par exato de builds assinadas. Canais experimental, beta e estável permanecem sem publicação.

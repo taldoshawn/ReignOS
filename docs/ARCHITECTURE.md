@@ -1,0 +1,11 @@
+# Arquitetura
+
+O checkout ReignOS é independente. Na árvore Android ocupa vendor/reign. Os [manifestos](SOURCES.md) fixam as dependências externas. A integração usa patches reversíveis para carregar build/reign.mk, preservar o launcher original e Quickstep, desconectar o atualizador da LineageOS, exigir configuração explícita de AVB no fogos e adicionar o fragmento via TARGET_KERNEL_CONFIG_EXT. O patch de produto também retira as substituições da descrição e fingerprint de fábrica. O impacto sobre compatibilidade exige teste. O patch de atualizações afeta toda a árvore dedicada.
+
+- **ReignLauncher** é uma atividade HOME opcional com pesquisa por pacote ou nome, grade e lista, favoritos, relógio, modo compacto, informações e desinstalação com confirmação do sistema. As preferências ficam privadas. O carregamento usa executores encerrados com a atividade e cache de ícones limitado a 4 MiB. O acesso a pacotes usa consultas de launcher. Para desativar, selecionar a HOME original nas configurações do sistema de laboratório.
+- **ReignMonitor** reúne bateria, memória e atalhos de privacidade, VPN, rede e energia. Usa APIs públicas sem permissões especiais. Atualiza ao abrir, sob demanda ou a cada cinco segundos enquanto em primeiro plano. Sair da tela remove os callbacks. Não concede root nem administra o firewall.
+- **reignctl** é um executável Rust sob demanda. Coleta local, compara séries via ferramenta de host e analisa dados HWUI. Não há Binder próprio, daemon ou privilégios adicionais. [CLI](CORE.md) e [método de avaliação](BENCHMARKS.md).
+- **Kernel** usa as configurações específicas do aparelho e um fragmento conservador. [Kernel e isolamento](KERNEL.md), [carga e áudio](HARDWARE.md).
+- **Atualizações** funcionam por enquanto como validação no host. Nenhum serviço aplica pacotes. [Fronteira de confiança](OTA.md).
+
+O AVD testa os componentes sobre o sistema genérico do SDK. O produto Cuttlefish é outro alvo, sujeito a build integral. Apenas o produto fogos herda os HALs e o kernel do dispositivo. Não foram implementados modificações de SystemUI, perfis de scheduler ou nova política SELinux.

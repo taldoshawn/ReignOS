@@ -21,3 +21,7 @@ bash kernel/build.sh /caminho/kernel/motorola/sm6375 /caminho/saida-nova image
 ```
 
 Sem o último argumento, o ensaio limita-se a objetos de PSI, ZRAM e F2FS. O modo image solicita Image e modules. Ainda faltam a cadeia de compilação específica da plataforma, validação de todas as dependências, símbolos, módulos de fornecedor, DTB/DTBO, ramdisks, assinatura e boot. Nenhum resultado desse ensaio é uma imagem boot ou OTA.
+
+## Artefato experimental
+
+A [execução em 18c6696](https://github.com/taldoshawn/ReignOS/actions/runs/50579333896) concluiu a compilação Image e modules. A Image descompactada é ARM64 little-endian com páginas de 4 KiB e versão 5.4.302-moto-gd38029118fc8. SHA-256 db3e16df0260956391ee987b5205f33a709414fce345b28cec27ddbbde13a9d1. A compilação independente não atesta compatibilidade com módulos de uma nightly existente. O ensaio preserva a lista compilada e Module.symvers. A próxima compilação de integração precisa dos próprios módulos, verificação de ABI e integração com ramdisk e vendor.
