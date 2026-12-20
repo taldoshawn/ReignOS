@@ -4,8 +4,8 @@ Ordem de prioridade. Um bloqueio permite avançar em tarefas independentes. Os c
 
 | ID | Estado | Dependência e entrega verificável |
 |---|---|---|
-| 1 | Em andamento | Kernel d3802911. Validar ELF, vermagic, CRC de símbolos e dependências de todos os .ko da mesma compilação contra Module.symvers e listas de boot e recovery. |
-| 2 | Bloqueada no AVD 37 | Isolar mapper.ranchu com controle independente. Repetir fluxo integral sem abortos e sem ocultar falhas. |
+| 1 | Coleta iniciada em fea3ae7 | Kernel d3802911. Validar ELF, vermagic, CRC de símbolos e dependências de todos os .ko da mesma compilação contra Module.symvers e listas de boot e recovery. |
+| 2 | Teste em curso em 83c6dd5 | Isolar mapper.ranchu com controle independente. Repetir fluxo integral sem abortos e sem ocultar falhas. |
 | 3 | Parcial | Core compilado. Validar snapshot e frames no Android e build Soong com 5. |
 | 4 | Parcial | Launcher e Monitor em APK. Testar módulos de produto com 5 e fallback da HOME. |
 | 5 | Bloqueada por capacidade | Validar build integral Cuttlefish em infraestrutura gratuita com armazenamento e RAM adequados. |
