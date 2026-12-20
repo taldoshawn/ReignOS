@@ -63,6 +63,9 @@ def main():
             print("ReignLauncher: list, package search and opening Reign Monitor passed")
             return
         time.sleep(0.4)
+    Path("out/virtual/AfterTap.png").write_bytes(adb("exec-out", "screencap", "-p"))
+    print([line for line in shell("dumpsys", "window", "displays").splitlines() if "mCurrentFocus" in line])
+    print(shell("logcat", "-d", "-t", "35", "ActivityTaskManager:I", "AndroidRuntime:E", "*:S"))
     raise RuntimeError("O Monitor não recebeu foco")
 
 

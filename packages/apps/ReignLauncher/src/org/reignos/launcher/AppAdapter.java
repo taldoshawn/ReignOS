@@ -65,6 +65,13 @@ final class AppAdapter extends BaseAdapter {
                     list ? R.layout.app_row : R.layout.app_tile, parent, false);
         }
         AppIndex.Entry entry = entries.get(position);
+        // The list overflow button can consume GridView item clicks.
+        // Bind the row itself every time its view is recycled.
+        recycled.setOnClickListener(view -> home.launch(entry));
+        recycled.setOnLongClickListener(view -> {
+            actions.accept(entry);
+            return true;
+        });
         boolean pinned = pins.contains(entry.id);
         TextView name = recycled.findViewById(R.id.name);
         name.setText(entry.label);

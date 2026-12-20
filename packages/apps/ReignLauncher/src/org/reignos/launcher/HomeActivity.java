@@ -302,7 +302,7 @@ public final class HomeActivity extends Activity {
                 .setNegativeButton(android.R.string.cancel, null).show();
     }
 
-    private void launch(AppIndex.Entry entry) {
+    void launch(AppIndex.Entry entry) {
         resetSearch();
         start(Intent.makeMainActivity(ComponentName.unflattenFromString(entry.id))
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED));
