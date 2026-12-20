@@ -1,5 +1,6 @@
 # Continuidade obrigatória entre contas
 
+Ao iniciar, execute `python3 scripts/resume.py` para cruzar Git, main remota, documentos e Actions em modo de leitura. Se a ferramenta falhar, faça as verificações abaixo manualmente e preserve todo o trabalho local.
 1. Leia AGENTS.md, HANDOFF.md, PROGRESS.md, TASKS.md, ARCHITECTURE.md, DECISIONS.md, KNOWN_ISSUES.md e BUILD.md. Consulte ROADMAP.md e docs/TEST_RESULTS.md. Use o repositório como memória integral. Não dependa de conversas, credenciais ou disco da conta anterior.
 2. Uma sessão por vez. Confira origin em https://github.com/taldoshawn/ReignOS, git status -sb, git fetch origin, git log -12 --oneline --decorate --all, git diff e git diff --cached. Preserve edições. Com árvore limpa em main, use git merge --ff-only origin/main. Nunca force push. Só crie outra branch por necessidade técnica.
 3. Consulte gh run list --limit 15 e gh run view ID. Compare SHA, resultados e artefatos com HANDOFF. Procure commits depois do último marco e builds interrompidas, inclusive se um push ocorreu antes do registro do ID. Recupere logs e acompanhe jobs ativos sem disparar duplicatas.
