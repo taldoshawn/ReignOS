@@ -58,3 +58,15 @@ jobs:
             ${{ runner.temp }}/reign-kconfig/Module.symvers
           retention-days: 3
           if-no-files-found: error
+      - name: Obter listas de módulos do fogos
+        if: inputs.image
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: LineageOS/android_device_motorola_fogos
+          ref: fcd0be731f83e5fb80e42be061d47b0d78f627ae
+          path: src-fogos
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Validar ABI após preservar as evidências
+        if: inputs.image
+        run: python3 scripts/module_abi.py "$RUNNER_TEMP/reign-kconfig" src-fogos

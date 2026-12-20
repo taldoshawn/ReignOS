@@ -19,6 +19,16 @@ class ABI(unittest.TestCase):
     def test_valid(self):
         self.assertEqual(self.validate(), [])
 
+    def test_image_release(self):
+        from scripts.module_abi import verify_banner
+        release = "5.4.302-moto-gd38029118fc8"
+        banner = b"Linux version " + release.encode()
+        verify_banner(banner + b" (builder)", release)
+        with self.assertRaises(ValueError):
+            verify_banner(banner + b"-dirty (builder)", release)
+        with self.assertRaises(ValueError):
+            verify_banner(banner + b" (builder)", "5.4.302-moto")
+
     def test_missing_and_crc(self):
         self.data["modules"][1]["versions"] = ["0x00 helper"]
         self.assertEqual(len(self.validate()), 2)

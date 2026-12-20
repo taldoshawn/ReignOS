@@ -12,6 +12,13 @@ else:
     from kernel_report import report
 
 
+def verify_banner(image, release):
+    if release != "5.4.302-moto-gd38029118fc8":
+        raise ValueError("Unexpected fogos kernel revision")
+    if b"Linux version " + release.encode() + b" " not in image:
+        raise ValueError("Image and module release differ")
+
+
 def canonical(name):
     return name.replace("-", "_")
 
@@ -81,13 +88,15 @@ def check(evidence, exports, inventory, recovery):
                 problems.append(f"{name}: undeclared dependency {owner} via {symbol}")
         for missing in sorted(graph[name] - graph.keys()):
             problems.append(f"{name}: unknown dependency {missing}")
-    order = list(TopologicalSorter(graph).static_order())
+    edges = {k: sorted(graph[k]) for k in sorted(graph)}
+    order = list(TopologicalSorter(edges).static_order())
     rescue = {mapping[n] for n in recovery}
     for name in sorted(rescue):
         for dependency in sorted(graph[name] - rescue):
             problems.append(f"recovery: {name} needs {dependency}")
     return dict(release=release, vermagic=magic, checked_versions=checks,
                 declared_edges=sum(map(len, graph.values())), weak_imports=sorted(weak),
+                dependencies={k: v for k, v in edges.items() if v},
                 dependency_order=order, issues=problems)
 
 
@@ -99,7 +108,9 @@ if __name__ == "__main__":
     try:
         a, d = args.artifact, args.device_tree
         summary = report(a, d)
-        result = check(json.loads((a / "module-evidence.json").read_text()),
+        evidence = json.loads((a / "module-evidence.json").read_text())
+        verify_banner((a / "arch/arm64/boot/Image").read_bytes(), evidence["release"])
+        result = check(evidence,
                        (a / "Module.symvers").read_text(),
                        set((d / "modules.load").read_text().splitlines()),
                        set((d / "modules.load.recovery").read_text().splitlines()))
