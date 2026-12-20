@@ -15,3 +15,5 @@
 Veja [resultados](docs/TEST_RESULTS.md), [limitações](docs/KNOWN_ISSUES.md) e [continuidade](docs/SESSION_HANDOFF.md).
 
 A CI de componentes passou em 0a84fec. O teste completo do AVD Android 17 segue reprovado por aborto em mapper.ranchu após a navegação. Ver docs/TEST_RESULTS.md. O auditor de inventário conferiu 14.237 símbolos e os nomes dos sete módulos do recovery.
+
+Em fea3ae7 foi enviado o coletor. Iniciadas [compilação do kernel 50635442436](https://github.com/taldoshawn/ReignOS/actions/runs/50635442436) e [CI 50635441122](https://github.com/taldoshawn/ReignOS/actions/runs/50635441122). Conferir gh run view 50635442436 antes de repetir. Recuperar module-evidence.json e Module.symvers do mesmo artefato.
