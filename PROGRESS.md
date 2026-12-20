@@ -24,3 +24,5 @@ CI 50635441122 aprovada. Implementado scripts/module_abi.py com quatro testes un
 A verificação local de produtos passou nas revisões fixadas, incluindo aplicação, inspeção e reversão com git diff limpo nos dois modos. CI 50635655068 aprovada.
 
 Passaram [integração 50635832390](https://github.com/taldoshawn/ReignOS/actions/runs/50635832390) e [CI 50635832044](https://github.com/taldoshawn/ReignOS/actions/runs/50635832044) em 889df6b. AVD 50635655500 falhou novamente. Ver KNOWN_ISSUES.md.
+
+[50636048806](https://github.com/taldoshawn/ReignOS/actions/runs/50636048806) falhou com o mesmo aborto após a busca. CI 50636046181 aprovada. Próxima experiência do AVD isola GLDirectMem e Vulkan em conjunto com o alocador.

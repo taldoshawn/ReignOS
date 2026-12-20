@@ -11,7 +11,7 @@ case "$REIGN_API" in
     35) platform=android-35; rev=2; gpu=swiftshader ;;
     37) platform=android-37.2; rev=8; gpu=swiftshader
         # Avoid the ranchu color-buffer DMA assertion during task snapshots.
-        graphics=(-feature -HasSharedSlotsHostMemoryAllocator) ;;
+        graphics=(-feature "-GLDirectMem,-Vulkan,-HasSharedSlotsHostMemoryAllocator") ;;
     *) exit 2 ;;
 esac
 image="system-images;$platform;default;x86_64"
@@ -44,6 +44,8 @@ echo "SDK: $sdk"
 [[ "$sdk" == "$REIGN_API" ]]
 emu shell settings put system screen_off_timeout 600000
 emu shell wm dismiss-keyguard
+emu emu feature list || true
+emu shell getprop ro.hardware.egl
 server=$(emu shell pidof system_server)
 test -n "$server"
 emu shell getprop ro.build.fingerprint
