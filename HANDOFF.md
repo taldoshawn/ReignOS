@@ -1,8 +1,8 @@
 # RETOMAR DAQUI
 
-- Último marco concluído — análise estática do [kernel 50635442436](https://github.com/taldoshawn/ReignOS/actions/runs/50635442436) em fea3ae7. 60 módulos próprios, 60 de vendor e sete de recovery da referência aprovados. Relatórios em docs/abi-50635442436. Último commit técnico de referência 5ee005e.
-- Tarefa atual — 2. A etapa é identificar uma revisão de imagem do SDK que corrija a leitura de buffer pelo mapper.ranchu. Consultar KNOWN_ISSUES.md antes de repetir experimentos. Arquivos .github/scripts/virtual.sh, .github/workflows/virtual.yml e docs/CI.md.
-- Builds em andamento — nenhuma na última consulta. [CI 50639238559](https://github.com/taldoshawn/ReignOS/actions/runs/50639238559) aprovada.
+- Último marco concluído — análise estática do [kernel 50635442436](https://github.com/taldoshawn/ReignOS/actions/runs/50635442436) em fea3ae7. 60 módulos próprios, 60 de vendor e sete de recovery da referência aprovados. Relatórios em docs/abi-50635442436. Último commit técnico de referência bd24c00.
+- Tarefa 2 bloqueada pelo catálogo AOSP sem nova revisão. Tarefa atual — 5, conferir a composição completa antes de Soong em scripts/sources.py e scripts/sync.sh. Para 2, identificar uma revisão de imagem do SDK que corrija a leitura de buffer pelo mapper.ranchu. Consultar KNOWN_ISSUES.md antes de repetir experimentos. Arquivos .github/scripts/virtual.sh, .github/workflows/virtual.yml e docs/CI.md.
+- Builds em andamento — acompanhar [regressão API 35 50639803042](https://github.com/taldoshawn/ReignOS/actions/runs/50639803042). [CI 50639238559](https://github.com/taldoshawn/ReignOS/actions/runs/50639238559) aprovada.
 - Comandos — python3 scripts/resume.py, git fetch origin, git log -10 --oneline origin/main, gh run view 50635442436, python3 -m unittest discover -s tests, python3 scripts/audit.py.
 - Testes aprovados — 27 testes Python locais e [AVD 35 50638482194](https://github.com/taldoshawn/ReignOS/actions/runs/50638482194). Reprovado [controle 37 50638477652](https://github.com/taldoshawn/ReignOS/actions/runs/50638477652) sem ReignOS. Ver docs/TEST_RESULTS.md.
 - Bloqueios — mapper.ranchu no AVD 37, capacidade insuficiente para Soong integral, licenças de vendor, assinatura e ausência de teste físico.
