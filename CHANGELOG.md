@@ -1,5 +1,11 @@
 # Alterações sem lançamento
 
+## Abertura e ensaio Android · 20/12/2026
+
+- A coroa ganha contorno, dobras e um reflexo na base. As sete letras são desenhadas pelo gerador no computador de compilação.
+- A compilação seleciona a nova abertura e verifica o arquivo nas saídas do produto e no pacote de origem das imagens, inclusive a variante escura.
+- O emulador recebe um reprodutor de teste descartável após as oito medições de memória. O fluxo de regras locais usa uma credencial temporária exclusiva do AVD e mantém o acesso root desativado.
+
 ## Prévia 2 · 0.3.0-dev · 20/12/2026
 
 - Nova tela inicial com dock de quatro posições, arte vetorial, gestos, temas, ícones opcionais e controle de movimento. O limite do cache de ícones passou de 4 para 1,5 MiB.
