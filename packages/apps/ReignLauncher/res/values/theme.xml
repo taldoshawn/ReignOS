@@ -1,13 +1,13 @@
 <resources>
-    <color name="backdrop">#0D0F12</color>
-    <color name="surface">#191D22</color>
-    <color name="accent">#C6F887</color>
-    <color name="primary">#F4F6F7</color>
-    <color name="secondary">#A4ADB7</color>
+    <color name="backdrop">#080C16</color>
+    <color name="surface">#171F31</color>
+    <color name="accent">#68E2C2</color>
+    <color name="primary">#FFFFFF</color>
+    <color name="secondary">#DCE4F7</color>
     <style name="ReignTheme" parent="android:style/Theme.Material.NoActionBar">
         <item name="android:windowBackground">@color/backdrop</item>
-        <item name="android:statusBarColor">@color/backdrop</item>
-        <item name="android:navigationBarColor">@color/backdrop</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:colorAccent">@color/accent</item>
         <item name="android:colorBackground">@color/backdrop</item>
         <item name="android:textColorPrimary">@color/primary</item>
