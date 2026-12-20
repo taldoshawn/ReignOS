@@ -7,7 +7,7 @@ Ordem de prioridade. Um bloqueio permite avançar em tarefas independentes. Os c
 | 1 | Análise estática concluída em 50635442436 | Kernel d3802911. ELF, vermagic, CRC e dependências conferidos. Repetir a cada nova compilação. Testar carga real após 7. |
 | 2 | Bloqueada no mapper.ranchu | Controle AOSP também aborta. Validar nova imagem corrigida. Repetir fluxo integral sem abortos e sem ocultar falhas. |
 | 3 | Parcial | Core compilado. Build direto com rustc e inspeção ELF passaram nas duas arquiteturas Android. Snapshot e frames passaram no AVD 35. Validar build Soong com 5. |
-| 4 | Patches e verificações de artefatos aprovados em estrutura de teste | Launcher e Monitor em APK. Testar módulos de produto com 5 e fallback da HOME. |
+| 4 | Patches e verificações de artefatos aprovados em estrutura de teste | Launcher e Monitor em APK. Validar restauração da HOME original no AVD 35. Testar módulos de produto com 5. |
 | 5 | Bloqueada por capacidade | Validar build integral Cuttlefish em infraestrutura gratuita com armazenamento e RAM adequados. |
 | 6 | Parcial | Sync mínimo passou. Scripts de init, módulos, 959 caminhos de vendor e duas cópias de firmware de toque conferidos. Conferir origem, licença e extração de vendor e firmware da revisão fogos. |
 | 7 | Depende de 1, 5, 6 | Empacotar módulos, DTB, DTBO, ramdisks e boot. Exigir AVB, chaves externas e recuperação comprovada. |

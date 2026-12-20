@@ -58,3 +58,7 @@ Em bd24c00 [CI 50639792665](https://github.com/taldoshawn/ReignOS/actions/runs/5
 Na tarefa 5, verificação de checkout completo implementada em scripts/sources.py e scripts/sync.sh. O manifesto composto apresentou 1.246 projetos. Os sete repositórios presentes no sync mínimo passaram individualmente. O teste negativo com --full-heads sobre a árvore mínima falhou em android ausente e não deixou relatório parcial. Teste de resolução de tag local, revisão divergente e projeto ausente passou. 29 testes Python. Falta testar a árvore integral.
 
 Passaram [CI 50639979625](https://github.com/taldoshawn/ReignOS/actions/runs/50639979625) e [regressão API 35 50639803042](https://github.com/taldoshawn/ReignOS/actions/runs/50639803042). scripts/vendor_inventory.py passou conforme BUILD.md. 959 entradas de vendor presentes, 17 nomes de partição e duas cópias de firmware de toque conferidas. O relatório de recovery permaneceu idêntico após separar a descompressão compartilhada dos leitores de cabeçalho v3. 30 testes Python passaram.
+
+## Troca de conta após 1420cd5
+
+[CI 50640216312](https://github.com/taldoshawn/ReignOS/actions/runs/50640216312) aprovada. Na conferência final, scripts/resume.py encontrou os cinco workflows e nenhuma execução pendente. Os 30 testes Python passaram novamente. A última aprovação virtual foi na API 35. O problema na API 37 permanece aberto.
