@@ -4,6 +4,7 @@ import json
 import os
 from pathlib import Path
 import re
+import secrets
 import subprocess
 import sys
 import time
@@ -264,6 +265,205 @@ def accessibility_flow():
         launch_panel(CONTROL, "Central de controle", "ReignControl")
 
 
+def root_screen(*labels):
+    """Read all assertions from one fresh frame. Reign Root uses dynamic TextViews."""
+    wait_activity(ROOT)
+    for tree in ui_trees():
+        nodes = {n.get("text"): n for n in tree.iter("node")
+                 if n.get("package") == "org.reignos.monitor" and n.get("enabled") == "true"}
+        if all(label in nodes for label in labels):
+            return nodes
+    raise RuntimeError("Estado inesperado em Reign Root: " + ", ".join(labels))
+
+
+def open_rules():
+    tap(root_screen("Regras por app")["Regras por app"])
+    # Use the first visible AOSP package, then keep this exact target throughout.
+    for tree in ui_trees():
+        for node in tree.iter("node"):
+            if (node.get("package") == "org.reignos.monitor"
+                    and re.fullmatch(r"com[.]android[.][a-zA-Z0-9_.]+", node.get("text", ""))):
+                return node
+    raise RuntimeError("Nenhum pacote AOSP visível para a regra local")
+
+
+def rule_detail(package, blocked):
+    row = open_rules()
+    if row.get("text") != package:
+        raise RuntimeError("Pacote da regra local mudou")
+    tap(row)
+    state = "Bloqueio explícito" if blocked else "Negado por padrão"
+    label = "Remover bloqueio" if blocked else "Adicionar bloqueio local"
+    return root_screen("Regra local", package, state, label)[label]
+
+
+def credential_prompt(description):
+    # Android can host the credential challenge in Settings or in its SystemUI
+    # biometric window. Require the exact action, a focused password field and
+    # the matching system window for user 0. Never dump a field after typing.
+    settings = "com.android.settings"
+    systemui = "com.android.systemui"
+    for tree in ui_trees():
+        # Log metadata only for empty system fields, never a PIN or node text.
+        fields = [(n.get("resource-id"), n.get("focused")) for n in tree.iter("node")
+                  if n.get("package") in (settings, systemui) and n.get("password") == "true"
+                  and not n.get("text")]
+        print("Campos de sistema vazios", fields, flush=True)
+        for node in tree.iter("node"):
+            pkg = node.get("package")
+            resource = {settings: "password_entry", systemui: "lockPassword"}.get(pkg)
+            if (not resource or node.get("resource-id") != f"{pkg}:id/{resource}"
+                    or node.get("password") != "true" or node.get("focused") != "true"
+                    or node.get("enabled") != "true" or node.get("text")):
+                continue
+            texts = {n.get("text") for n in tree.iter("node") if n.get("package") == pkg}
+            if description not in texts:
+                continue
+            windows = shell("dumpsys", "window", "displays")
+            focus = re.findall(r"mCurrentFocus=Window[{][^ ]+ u0 ([^}]+)[}]", windows)
+            if (pkg == settings and len(focus) == 1 and re.fullmatch(
+                    r"com[.]android[.]settings/(?:com[.]android[.]settings)?"
+                    r"[.]password[.]ConfirmLockPassword(?:[$]InternalActivity)?", focus[0])):
+                return
+            if (pkg == systemui and focus == ["BiometricPrompt"] and re.search(
+                    r"mFocusedApp=.* u0 com[.]android[.]settings/(?:com[.]android[.]settings)?"
+                    r"[.]password[.]ConfirmDeviceCredentialActivity ", windows)):
+                return
+    raise RuntimeError("Confirmação segura do Android não identificada")
+
+
+def private_command(command, expected=""):
+    # Keep the throwaway PIN out of host argv, stdout, stderr and exceptions.
+    # locksettings echoes it even on success. Do not use shell() or check=True.
+    result = subprocess.run(["adb", "-s", "emulator-5554", "shell", "-T"],
+                            input=(command + "\n").encode(), capture_output=True, timeout=25)
+    if result.returncode or result.stdout.strip() != expected.encode() or result.stderr.strip():
+        raise RuntimeError("Falha na operação privada do AVD")
+
+
+def confirm_rule(package, pin, blocked=False):
+    tap(rule_detail(package, blocked))
+    description = "Remover bloqueio local de " if blocked else "Adicionar bloqueio local para "
+    credential_prompt(description + package)
+    if pin is None:
+        # Back may first close just the IME. Only repeat on the verified prompt.
+        shell("input", "keyevent", "KEYCODE_BACK")
+        time.sleep(1)
+        if not focused(ROOT):
+            credential_prompt(description + package)
+            shell("input", "keyevent", "KEYCODE_BACK")
+    else:
+        keys = " ".join("KEYCODE_" + digit for digit in pin)
+        private_command("input keyevent " + keys + " KEYCODE_ENTER")
+    wait_activity(ROOT)
+
+
+def restart_root():
+    package = ROOT.split("/")[0]
+    previous = shell("pidof", package)
+    shell("am", "force-stop", "--user", "0", package)
+    shell("am", "start", "-W", "-n", ROOT)
+    wait_activity(ROOT)
+    current = shell("pidof", package)
+    if not previous.isdigit() or not current.isdigit() or previous == current:
+        raise RuntimeError("Reinício do Monitor não confirmado")
+
+
+def test_rules(pin):
+    restart_root()
+    root_screen("Acesso desativado", "Padrão", "Vazio", "Ativas", "Ativo")
+    row = open_rules()
+    package = row.get("text")
+    shell("input", "keyevent", "KEYCODE_BACK")
+    root_screen("Padrão", "Vazio")
+    confirm_rule(package, None)
+    root_screen("Acesso desativado", "Padrão", "Vazio")
+    print("Reign Root: cancelamento sem alteração", flush=True)
+    confirm_rule(package, pin)
+    root_screen("Acesso desativado", "1 bloqueio", "1")
+    restart_root()
+    root_screen("Acesso desativado", "1 bloqueio", "1")
+    print("Reign Root: bloqueio local persistiu após reinício", flush=True)
+    confirm_rule(package, pin, blocked=True)
+    root_screen("Acesso desativado", "Padrão", "2")
+    restart_root()
+    root_screen("Acesso desativado", "Padrão", "2")
+    rule_detail(package, False)
+    print("Reign Root: negação padrão restaurada após reinício", flush=True)
+    return package
+
+
+def preview_flow(original):
+    """Exercise the real ZIP with Android BitmapFactory. Not a system boot."""
+    verify_device()
+    if (os.getenv("REIGN_API") != "35" or os.getenv("REIGN_CONTROL") != "false"
+            or shell("getprop", "ro.build.version.sdk") != "35"):
+        raise RuntimeError("Prévia restrita ao emulador de teste API 35")
+    package = "org.reignos.bootpreview"
+    activity = package + "/.BootPreview"
+    subprocess.run(["bash", "scripts/build-boot-preview.sh"], check=True, timeout=110)
+    if b"Success" not in adb("install", "out/boot-preview.apk"):
+        raise RuntimeError("Falha ao instalar prévia")
+    try:
+        shell("am", "start", "-W", "-n", activity)
+        wait_activity(activity)
+        pid = shell("pidof", package)
+        if not pid.isdigit():
+            raise RuntimeError("Processo da prévia ausente")
+        for _ in range(25):
+            time.sleep(1)
+            logs = shell("logcat", "-d", "--pid=" + pid, "-s", "ReignPreview:I")
+            if "decoded=144 final=90" in logs:
+                break
+        else:
+            raise RuntimeError("A prévia não concluiu as duas repetições")
+        time.sleep(1)
+        wait_activity(activity)
+        subprocess.run(["bash", ".github/scripts/screenshot.sh", "BootPreview"], check=True)
+        if not (OUTPUT / "BootPreview.png").is_file():
+            raise RuntimeError("Prévia sem captura")
+        print("Abertura em app de teste Android, 144 PNG decodificados e quadro 90 capturado", flush=True)
+    finally:
+        adb("uninstall", package)
+        shell("input", "keyevent", "KEYCODE_HOME")
+        wait_home(original, focus=True)
+
+
+def credential_flow(original):
+    verify_device()
+    if (os.getenv("REIGN_API") != "35" or os.getenv("REIGN_CONTROL") != "false"
+            or shell("getprop", "ro.build.version.sdk") != "35"
+            or shell("am", "get-current-user") != "0"):
+        raise RuntimeError("Credencial restrita ao AVD 35 descartável de teste")
+    wait_home(original, focus=True)
+    shell("am", "start", "-W", "-n", ROOT)
+    dev = ("global", "development_settings_enabled")
+    previous = shell("settings", "get", *dev)
+    if previous not in ("0", "1", "null"):
+        raise RuntimeError("Estado inicial inesperado das opções do desenvolvedor")
+    try:
+        root_screen("Acesso desativado", "Padrão", "Vazio", "Ausente")
+        if previous != "1":
+            shell("settings", "put", *dev, "1")
+        pin = str(100000 + secrets.randbelow(900000))
+        private_command("locksettings set-pin --user 0 " + pin, f"Pin set to '{pin}'")
+        try:
+            package = test_rules(pin)
+        finally:
+            private_command("locksettings clear --user 0 --old " + pin, "Lock credential cleared")
+    finally:
+        if previous == "null":
+            shell("settings", "delete", *dev)
+        elif previous == "0":
+            shell("settings", "put", *dev, previous)
+        shell("input", "keyevent", "KEYCODE_HOME")
+        wait_home(original, focus=True)
+    evidence = {"package": package, "cancelled_without_change": True,
+                "explicit_deny_after_restart": True, "default_deny_after_restart": True,
+                "temporary_lock_cleared": True}
+    (OUTPUT / "root-rules.json").write_text(json.dumps(evidence) + "\n")
+
+
 def main():
     verify_device()
     try:
@@ -291,3 +491,5 @@ if __name__ == "__main__":
         check_home(*sys.argv[1:])
         if sys.argv[1] == "restore":
             capture("RestoredHome", sys.argv[2])
+            preview_flow(sys.argv[2])
+            credential_flow(sys.argv[2])
