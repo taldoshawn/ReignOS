@@ -77,3 +77,14 @@ O modo também preserva os campos já documentados de swap, ZRAM0 em bytes, PSI 
 ### Validação local em 20/12/2026
 
 Na árvore do ReignOS, passaram `bash scripts/rust-check.sh` com 12 testes, formatação, Clippy, CLI, JSON e comparador, além de `bash scripts/rust-android.sh` e `bash scripts/rust-android.sh x86_64-linux-android` com NDK r29, Cargo, rustc e inspeção ELF. Um ensaio Linux x86_64 conferiu 12 amostras de 250 ms e validou os limites em bytes e a compatibilidade com o comparador. Nessa série, o PSS mediano do coletor foi 533 KiB. Em 100 processos separados com `memory`, o PSS mediano foi 473 KiB, o tempo mediano incluindo criação do processo foi 1,018 ms e o p95 foi 1,697 ms. Executável Linux de 430.832 bytes. O host não apresentou PSI nem mm_stat de ZRAM0, registrados como nulos. Esses dados medem o coletor no Linux e não demonstram economia de RAM na ROM ou no Moto G34.
+
+## Duração de quadro incompatível com a captura
+
+O comando `frames` procura o campo `Uptime` em milissegundos fora das seções de quadros. Quando há uma leitura válida, descarta durações de quadro maiores que o tempo de atividade inteiro do Android, com margem de 1 ms para arredondamento. A contagem `beyond_uptime` faz parte de `excluded`. Sem um tempo válido, mantém as verificações anteriores. Um quadro lento continua na amostra mesmo quando ultrapassa vários períodos de atualização da tela.
+
+Para repetir a análise depois de baixar e extrair o artefato da API 35, defina `evidence` como o diretório extraído e execute após compilar no host.
+
+```sh
+reign/core/target/release/reignctl frames < "$evidence/ReignLauncher.frames"
+reign/core/target/release/reignctl frames < "$evidence/ReignMonitor.frames"
+```

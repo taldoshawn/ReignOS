@@ -2,7 +2,9 @@
 
 Capturas do [emulador Android 15](https://github.com/taldoshawn/ReignOS/actions/runs/50657275949). Os aplicativos foram testados separadamente. A ROM completa ainda não foi iniciada no Moto G34.
 
-[Ver as quatro telas juntas](ReignOS-Telas.jpg) · [Vídeo da animação de abertura](ReignOS_0.3_Abertura.mp4)
+[Ver as quatro telas juntas](ReignOS-Telas.jpg) · [Abertura atual em MP4](https://raw.githubusercontent.com/taldoshawn/ReignOS/main/docs/ReignOS-Abertura-2.mp4) · [Versão anterior](ReignOS_0.3_Abertura.mp4)
+
+[![Prévia da animação gerada a partir do ZIP](ReignOS-Coroa.gif)](ABERTURA.md)
 
 | Início | Monitor |
 |:---:|:---:|

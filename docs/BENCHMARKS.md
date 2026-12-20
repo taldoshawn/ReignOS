@@ -1,5 +1,26 @@
 # Medições e limites
 
+## Reprodução da bancada · 50661994129
+
+A execução [50661994129](https://github.com/taldoshawn/ReignOS/actions/runs/50661994129) usou AOSP 35 x86_64 e 4096 MiB configurados. São três leituras por tela. A prévia da abertura e a credencial de laboratório entram somente após a última coleta. A tabela foi recalculada pelo script `scripts/avd_report.py` com os arquivos do AVD.
+
+| Tela | Disponível (GB) | Livre (GB) | Indisponível (GB) | PSS do app (MiB) | PSS SystemUI (MiB) | Metas simultâneas |
+|---|---:|---:|---:|---:|---:|---:|
+| Launcher3 inicial | 2,788 | 1,199 | 1,323 | 60,0 | 110,8 | 0/3 |
+| Início Reign | 2,841 | 1,256 | 1,270 | 55,3 | 100,9 | 0/3 |
+| Jogos | 2,881 | 1,301 | 1,230 | 27,4 | 96,0 | 0/3 |
+| Busca | 2,823 | 1,243 | 1,288 | 29,3 | 96,6 | 0/3 |
+| Monitor | 2,802 | 1,225 | 1,309 | 17,8 | 99,5 | 0/3 |
+| Reign Root | 2,828 | 1,247 | 1,283 | 19,1 | 95,6 | 0/3 |
+| Central | 2,770 | 1,190 | 1,341 | 29,2 | 95,5 | 0/3 |
+| Launcher3 restaurado | 2,824 | 1,243 | 1,287 | 57,0 | 91,8 | 0/3 |
+
+Na tela inicial Reign, o emulador registrou medianas de 2,841 GB disponíveis, 1,256 GB livres e 1,270 GB indisponíveis. O processo do Launcher teve PSS de 55,3 MiB. A meta de 1 GB indisponível e 2 GB livres permanece aberta. O teste representa o fluxo de interação no emulador. O consumo em repouso da ROM integrada no aparelho ainda é desconhecido.
+
+### Revisão do tempo de quadro no host
+
+O registro de início da execução 50661994129 contém uma duração de 72.904.401.469 ms quando o tempo de atividade do Android era de 61.011 ms. A análise original do AVD aceitou esse valor. O [leitor corrigido](CORE.md) no host o excluiu e registrou `beyond_uptime=1`. Na tela inicial, restaram 9 quadros com prazo, todos atrasados, p50 de 600,13 ms e p95 de 1.533,44 ms. No Monitor, os 6 quadros com prazo chegaram atrasados e o p95 permaneceu em 1.473,42 ms. O resultado descreve esta amostra curta de abertura no emulador com renderização por software. Não há evidência de ganho de fluidez no aparelho.
+
 ## Prévia 2 em KVM · 20/12/2026
 
 Execução [50657275949](https://github.com/taldoshawn/ReignOS/actions/runs/50657275949). Emulador x86_64 da API 35, imagem AOSP r2, 4096 MiB configurados e 4014864 KiB visíveis ao kernel. O teste aguarda foco, espera três segundos e coleta três leituras de memória a intervalos de um segundo em cada tela. O PSS proporcional de cada processo vem de uma chamada separada a dumpsys. A coluna do aplicativo abrange o processo inteiro em primeiro plano. Central e Início compartilham um processo, assim como Monitor e Reign Root. Não some as linhas.

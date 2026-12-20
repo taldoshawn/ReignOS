@@ -40,15 +40,18 @@ fi
     # Ignore a previous Android shell and never auto-select its last product.
     unset TOP ANDROID_BUILD_TOP TARGET_PRODUCT TARGET_RELEASE TARGET_BUILD_VARIANT LINEAGE_BUILD
     export USE_LEFTOVERS=0
-    # Opt-in for this build only. The LineageOS prebuilt must match the installed file.
-    case "${REIGN_BOOT_ANIMATION:-0}" in
+    # The Lineage genrule copies a tree-relative path. A fresh path per run
+    # invalidates the command even when the old ZIP was cached by Ninja.
+    reign_animation=${REIGN_BOOT_ANIMATION-1}
+    case "$reign_animation" in
         0) unset TARGET_BOOTANIMATION ;;
         1)
             mkdir -p vendor/reign/out || exit 1
             animation_dir=$(mktemp -d vendor/reign/out/boot.XXXXXXXX) || exit 1
-            export TARGET_BOOTANIMATION="$animation_dir/bootanimation.zip"
-            java -Djava.awt.headless=true "$reign_scripts/BootAnimation.java" "$TARGET_BOOTANIMATION" || exit 1
-            sha256sum "$TARGET_BOOTANIMATION" > "$reign_evidence/animation.sha256" || exit 1
+            reign_zip="$animation_dir/bootanimation.zip"
+            export TARGET_BOOTANIMATION="$reign_zip"
+            java -Djava.awt.headless=true "$reign_scripts/BootAnimation.java" "$reign_zip" || exit 1
+            sha256sum "$reign_zip" > "$reign_evidence/animation.sha256" || exit 1
             ;;
         *) echo 'REIGN_BOOT_ANIMATION aceita somente 0 ou 1.' >&2; exit 2 ;;
     esac
@@ -77,11 +80,18 @@ fi
     fi
     m ReignLauncher ReignMonitor reignctl || exit 1
     m || exit 1
-    if [[ ${REIGN_BOOT_ANIMATION:-0} == 1 ]]; then
-        cmp "$animation_dir/bootanimation.zip" "$ANDROID_PRODUCT_OUT/product/media/bootanimation.zip" || exit 1
+    if [[ $reign_animation == 1 ]]; then
         sha256sum -c "$reign_evidence/animation.sha256" || exit 1
+        python3 "$reign_scripts/check_boot_animation.py" "$reign_zip" "$ANDROID_PRODUCT_OUT" || exit 1
     fi
     m target-files-package || exit 1
+    if [[ $reign_animation == 1 ]]; then
+        # _lunch_meat selects TARGET_BUILD_TYPE=release even for userdebug.
+        reign_target_files="$ANDROID_PRODUCT_OUT/obj/PACKAGING/target_files_intermediates/$TARGET_PRODUCT-target_files.zip"
+        sha256sum -c "$reign_evidence/animation.sha256" || exit 1
+        python3 "$reign_scripts/check_boot_animation.py" "$reign_zip" "$ANDROID_PRODUCT_OUT" \
+            --target-files "$reign_target_files" || exit 1
+    fi
     ANDROID_HOME="$reign_sdk" bash "$reign_scripts/check-product-out.sh" "$ANDROID_PRODUCT_OUT" "$reign_arch" || exit 1
     if [[ $reign_device == fogos ]]; then
         python3 "$reign_scripts/fogos_images.py" "$ANDROID_PRODUCT_OUT" \
