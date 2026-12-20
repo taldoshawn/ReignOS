@@ -1,6 +1,11 @@
 name: Validar configuração do kernel ARM64
 on:
   workflow_dispatch:
+    inputs:
+      image:
+        description: Compilar também Image e módulos experimentais
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -12,7 +17,7 @@ concurrency:
 jobs:
   kconfig:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -27,9 +32,25 @@ jobs:
       - name: Preparar ferramentas de Kconfig
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends make clang llvm lld bison flex m4 libelf-dev
+          sudo apt-get install -y --no-install-recommends make clang llvm lld bison flex m4 libelf-dev libssl-dev bc python-is-python3 libncurses-dev
           clang --version
           ld.lld --version
           git -C src-kernel rev-parse HEAD
       - name: Gerar e conferir configuração ARM64
         run: bash kernel/configure.sh "$PWD/src-kernel" "$RUNNER_TEMP/reign-kconfig"
+      - name: Compilar objetos ARM64 e validar configuração final
+        env:
+          MODE: ${{ inputs.image && 'image' || 'objects' }}
+        run: |
+          bash kernel/build.sh "$PWD/src-kernel" "$RUNNER_TEMP/reign-kconfig" "$MODE"
+      - name: Preservar somente os resultados experimentais
+        if: success() && inputs.image
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: kernel-lab-${{ github.sha }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/reign-kconfig/arch/arm64/boot/Image
+            ${{ runner.temp }}/reign-kconfig/compiled-modules.txt
+            ${{ runner.temp }}/reign-kconfig/Module.symvers
+          retention-days: 3
+          if-no-files-found: error
