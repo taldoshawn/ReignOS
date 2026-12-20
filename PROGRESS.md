@@ -38,3 +38,5 @@ Em ff35f07 a [CI 50638476737](https://github.com/taldoshawn/ReignOS/actions/runs
 API 35 aprovada e controle 37 reprovado sem ReignOS. Ver docs/TEST_RESULTS.md. CI [50638720404](https://github.com/taldoshawn/ReignOS/actions/runs/50638720404) aprovada. Extração local de vendor aprovada com --vendor. Em andamento a comparação de /lib/modules sem montar a imagem.
 
 [CI 50638937042](https://github.com/taldoshawn/ReignOS/actions/runs/50638937042) passou em e50030e. scripts/vendor_abi.py passou com a Image de 50579333896, 60 módulos da partição vendor oficial, 4.292 versões, 61 dependências diretas e conferência transitiva de modules.dep. Passaram 27 testes Python. Comparar novamente com 50635442436.
+
+[CI 50639038467](https://github.com/taldoshawn/ReignOS/actions/runs/50639038467) aprovada em 13c2a35. python3 scripts/kernel.py --fetch verificou 15 entradas. Encontradas referências para os sete módulos bloqueados nos três scripts de init do vendor. SHA-256 igual ao das fontes fixadas. Sem executar init.

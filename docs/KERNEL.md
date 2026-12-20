@@ -1,6 +1,6 @@
 # Reign Kernel
 
-Base [motorola/sm6375](https://github.com/LineageOS/android_kernel_motorola_sm6375/tree/d38029118fc8af277fd95b6ad0b3c98609fc85e0) Linux 5.4.302, alvo holi ARM64. A verificação de fontes compara 13 entradas dos repositórios com os SHA-256 de kernel/inputs.sha256.json. Distingue a lista de boot normal (60 nomes) e a de recovery (7). Um nome na lista não prova que o módulo carrega.
+Base [motorola/sm6375](https://github.com/LineageOS/android_kernel_motorola_sm6375/tree/d38029118fc8af277fd95b6ad0b3c98609fc85e0) Linux 5.4.302, alvo holi ARM64. A verificação de fontes compara 15 entradas dos repositórios com os SHA-256 de kernel/inputs.sha256.json. Distingue a lista de boot normal (60 nomes) e a de recovery (7). Um nome na lista não prova que o módulo carrega.
 
 A configuração passa por vendor/holi-qgki_defconfig, vendor/ext_config/lineage_moto-holi.config e vendor/ext_config/moto-holi-fogos.config. O fragmento [reign-fogos.config](../kernel/reign-fogos.config) exige SELinux, PSI e CFI sem modo permissivo e restringe leitura de logs do kernel a usuários autorizados. Ao comparar a configuração original com a resolvida, só SECURITY_DMESG_RESTRICT muda de n para y. Verificar impacto em ferramentas de diagnóstico no laboratório.
 
@@ -30,4 +30,4 @@ Com o artefato extraído em out/ker e o sync mínimo concluído, execute `python
 
 ## Verificação de vendor
 
-O [procedimento atual](../BUILD.md) compara ELF, versões e grafo do vendor autenticado com o kernel de laboratório sem carregar módulos. Sete nomes constam simultaneamente nas listas de carga e bloqueio. Na árvore fogos fixada, init/init.mmi.overlay.rc contém carga explícita dos dois módulos de carga elétrica e dos dois de toque. init/init.oem.fingerprint2.sh referencia Goodix e FPC. Verificar separadamente utags e o comportamento efetivo em laboratório. Preservar a lista original. A referência inclui ainda softdep machine_dlkm pre: bt_fm_slim, fora do grafo de importações fortes.
+O [procedimento atual](../BUILD.md) compara ELF, versões e grafo do vendor autenticado com o kernel de laboratório sem carregar módulos. Sete nomes constam simultaneamente nas listas de carga e bloqueio. Na árvore fogos fixada, init/init.mmi.overlay.rc contém carga explícita dos dois módulos de carga elétrica e dos dois de toque. init/init.oem.fingerprint2.sh referencia Goodix e FPC. O script rootdir/bin/init.oem.hw.sh de sm6375-common contém insmod para utags. Os três arquivos correspondem byte a byte aos do vendor autenticado. Verificar o comportamento efetivo em laboratório. Preservar a lista original. A referência inclui ainda softdep machine_dlkm pre: bt_fm_slim, fora do grafo de importações fortes.

@@ -52,9 +52,10 @@ def main():
     load = (d / "modules.load").read_text().splitlines()
     recovery = set((d / "modules.load.recovery").read_text().splitlines())
     lock = Path(__file__).resolve().parents[1] / "kernel/inputs.sha256.json"
+    pins = json.loads(lock.read_text())
     block = (d / "modules.blocklist").read_bytes()
     require(hashlib.sha256(block).hexdigest() ==
-            json.loads(lock.read_text())["device/motorola/fogos"]["modules.blocklist"],
+            pins["device/motorola/fogos"]["modules.blocklist"],
             "Unpinned blocklist")
     with args.vendor.open("rb") as stream:
         fs = ExtFS(stream)
@@ -69,13 +70,27 @@ def main():
         require(read("modules.blocklist").split() == block.split(), "Different blocklist")
         blocked = {canonical(line.split()[1]) for line in block.decode().splitlines()
                    if line.startswith("blocklist ")}
+        init = {
+            "/etc/init/hw/init.mmi.overlay.rc": ("fogos", "init/init.mmi.overlay.rc"),
+            "/bin/init.oem.fingerprint2.sh": ("fogos", "init/init.oem.fingerprint2.sh"),
+            "/bin/init.oem.hw.sh": ("sm6375-common", "rootdir/bin/init.oem.hw.sh"),
+        }
+        references = {}
+        for target, (tree, path) in init.items():
+            content = fs.get(target).open().read()
+            require(hashlib.sha256(content).hexdigest() == pins["device/motorola/" + tree][path],
+                    f"Changed init script {target}")
+            references[target] = sorted(n for n in names if canonical(n[:-3]) in blocked
+                                        and b"/" + n.encode() in content)
+        overlap = sorted(n for n in names if canonical(n[:-3]) in blocked)
+        require(set(overlap) == set().union(*references.values()), "Unexplained blocklist entry")
         modules = [module(name, read(name)) for name in names]
         result = check(dict(release=release, modules=modules), (a / "Module.symvers").read_text(),
                        set(load), recovery)
         verify_dep(read("modules.dep").decode(), names, result["dependencies"])
         soft = [s for s in read("modules.softdep").decode().splitlines() if s.startswith("softdep ")]
     print(json.dumps(dict(kernel=summary, vendor_sha256=spec["sha256"], modules=len(names),
-                          listed_and_blocked=sorted(n for n in names if canonical(n[:-3]) in blocked),
+                          listed_and_blocked=overlap, init_references=references,
                           soft_dependencies=soft, **result), indent=2))
     return int(bool(result["issues"]))
 
