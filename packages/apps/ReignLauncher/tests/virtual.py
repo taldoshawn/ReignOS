@@ -4,6 +4,7 @@ import os
 import re
 import subprocess
 import time
+import sys
 import xml.etree.ElementTree as ET
 
 
@@ -23,6 +24,76 @@ def verify_device():
     if (shell("getprop", "ro.kernel.qemu") != "1"
             or adb("emu", "avd", "name").decode().splitlines()[0] != avd):
         raise SystemExit("AVD de CI não identificado")
+
+
+REIGN = "org.reignos.launcher/.HomeActivity"
+
+
+def component(value):
+    if not re.fullmatch(r"[A-Za-z][\w.]+/[.\w]+", value):
+        raise ValueError("Componente HOME inválido ou ambíguo")
+    package, activity = value.split("/")
+    if package == "android" or "ResolverActivity" in activity or not activity.strip("."):
+        raise ValueError("HOME sem definição permanente")
+    return package + "/" + (package if activity.startswith(".") else "") + activity
+
+
+def observed_component(value):
+    # A changing HOME role may briefly have no handler or show Android's chooser.
+    # Only observed state is retryable. Never relax the requested HOME or ADB errors.
+    try:
+        return component(value)
+    except ValueError:
+        return ""
+
+
+def resolve_home():
+    answer = shell("cmd", "package", "resolve-activity", "--brief", "--user", "current",
+                   "-a", "android.intent.action.MAIN", "-c", "android.intent.category.HOME")
+    return observed_component(answer.rpartition("\n")[2])
+
+
+def wait_home(expected, focus=False):
+    expected = component(expected)
+    for _ in range(25):
+        if resolve_home() == expected:
+            if not focus:
+                return
+            for line in shell("dumpsys", "window", "displays").splitlines():
+                if "mCurrentFocus=" in line:
+                    for name in re.findall(r"[A-Za-z][\w.]+/[.\w]+", line):
+                        if observed_component(name) == expected:
+                            return
+        time.sleep(0.4)
+    raise RuntimeError("HOME incorreta ou sem foco: " + expected)
+
+
+def check_home(mode, original=None):
+    verify_device()
+    if mode == "original":
+        # sys.boot_completed may fire while the setup activity still handles HOME.
+        for _ in range(40):
+            if shell("settings", "get", "secure", "user_setup_complete") == "1":
+                initial = resolve_home()
+                if initial.startswith("com.android.launcher3/"):
+                    print(initial)
+                    return
+            time.sleep(1)
+        raise RuntimeError("AVD ainda em configuração ou sem Launcher3")
+    if mode == "restore":
+        expected = component(original)
+        if expected.split("/")[0] == REIGN.split("/")[0]:
+            raise ValueError("HOME original inválida")
+        wait_home(REIGN)
+        shell("cmd", "package", "set-home-activity", "--user", "current", expected)
+    elif mode == "active":
+        expected = REIGN
+    else:
+        raise ValueError(mode)
+    wait_home(expected)
+    shell("input", "keyevent", "KEYCODE_HOME")
+    wait_home(expected, focus=True)
+    print("HOME resolvida e em foco", expected)
 
 
 def find(resource, value=None):
@@ -49,6 +120,7 @@ def tap(node):
 
 
 def accessibility_flow():
+    find("games", "Jogos")
     tap(find("mode"))
     find("more")
     tap(find("search"))
@@ -93,4 +165,7 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    if len(sys.argv) > 1:
+        check_home(*sys.argv[1:])
+    else:
+        main()
