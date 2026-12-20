@@ -35,8 +35,6 @@ for app in "$@"; do
   "$tools/zipalign" -f -p 4 "$dest/base.apk" "$dest/aligned.apk"
   "$tools/apksigner" sign --ks "$work/preview.p12" --ks-pass env:REIGN_TEMP_PASS \
     --v4-signing-enabled false --out "$dest/$app.apk" "$dest/aligned.apk"
-  "$tools/apksigner" verify --verbose "$dest/$app.apk"
-  "$tools/zipalign" -c -p 4 "$dest/$app.apk"
-  "$tools/aapt" dump badging "$dest/$app.apk" | grep -E '^(package:|launchable-activity:|sdkVersion:|targetSdkVersion:)'
+  bash scripts/check-app.sh "$app" "$dest/$app.apk"
   mv "$dest/$app.apk" out/apps/
 done

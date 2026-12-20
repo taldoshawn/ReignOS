@@ -111,3 +111,19 @@ out/otaenv/bin/python scripts/vendor_abi.py out/ker ../android-check/device/moto
 ```
 
 O teste exige a ordem de modules.load sem sufixos .ko no sistema de arquivos, a mesma blocklist ignorando espaços, os caminhos de modules.dep e o conjunto de dependências transitivas para cada módulo. Registra softdep separadamente. Não testa a sequência dinâmica de init.
+
+## Conferência do produto montado em diretórios
+
+Após a compilação de plataforma, mantenha ANDROID_HOME apontando para o SDK 35 e forneça a pasta ANDROID_PRODUCT_OUT gerada pelo build. Para fogos use `bash scripts/check-product-out.sh "$ANDROID_PRODUCT_OUT" aarch64-linux-android`. Para Cuttlefish use x86_64-linux-android. Os testes leem product/app/ReignLauncher, product/app/ReignMonitor e system/bin/reignctl e falham se um componente faltar. Uma mudança legítima de SDK, permissões ou partição exige revisar os critérios. apksigner verify confirma a assinatura do APK sem estabelecer confiança na chave de produção.
+
+Para testar apenas o verificador antes de ter Soong, após compilar os dois APKs e a CLI, crie uma estrutura temporária fora do produto real.
+
+```sh
+fixture=$(mktemp -d)
+for app in ReignLauncher ReignMonitor; do
+  install -D -m644 "out/apps/$app.apk" "$fixture/product/app/$app/$app.apk"
+done
+target=aarch64-linux-android
+install -D -m755 "reign/core/target/$target/release/reignctl" "$fixture/system/bin/reignctl"
+bash scripts/check-product-out.sh "$fixture" "$target"
+```
