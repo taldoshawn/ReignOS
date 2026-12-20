@@ -70,18 +70,8 @@ O AVD comum com APKs instalados por fora não contém esse Settings. Para testar
 
 Após a atualização, repetimos os testes acima e verificamos que o controlador e o botão de depuração como root do ADB continuam presentes e independentes do Gerenciador Reign Root. O manifesto do Settings permaneceu idêntico ao da revisão oficial. O pacote ReignMonitor expõe a atividade sem filtro implícito e com a permissão de entrada `android.permission.DUMP`.
 
-## Abertura opcional
+<a id="abertura-opcional"></a>
 
-O arquivo `scripts/BootAnimation.java` desenha a coroa, o nome, a órbita e os reflexos em Java2D, sem depender de tipografia instalada. O formato contém 42 quadros de entrada e 42 em repetição, 360 × 264, 24 fps, fundo preto e sem áudio. As duas partes são interrompíveis. A repetição não indica progresso. O ZIP com os quadros e o descritor é um recurso do sistema e não é um pacote de instalação.
+## Abertura ReignOS
 
-Na raiz do ReignOS com JDK 17 ou 21, gere em um arquivo novo e valide os testes.
-
-```sh
-mkdir -p out
-java -Djava.awt.headless=true scripts/BootAnimation.java out/bootanimation.zip
-python3 -m unittest discover -s tests -p 'test_boot_animation.py'
-```
-
-Em uma árvore integral de laboratório já preparada, selecione a animação com `REIGN_BOOT_ANIMATION=1 bash vendor/reign/scripts/build-product.sh virtual`. A opção também vale para o alvo de engenharia fogos quando todos os insumos estiverem disponíveis. Por padrão, a árvore mantém a animação da base. O script passa o caminho pelo parâmetro TARGET_BOOTANIMATION usado em `vendor/lineage/config/BoardConfigSoong.mk`. Antes do empacotamento final exige igualdade byte a byte com `product/media/bootanimation.zip` e confere o hash da entrada.
-
-A verificação local cobriu o arquivo gerado e um produto simulado, inclusive a rejeição de conteúdo alterado. A cópia pela regra Soong, a reprodução na inicialização do Android, os recursos gráficos usados e o encerramento da animação em hardware ainda precisam de validação. A prévia em vídeo reproduz apenas os quadros do gerador, centralizados em 720 × 1600.
+O [guia da abertura](ABERTURA.md) descreve a animação de 30 quadros por segundo, como reproduzir o teste isolado e como selecionar a animação da base. A integração no script é padrão. A validação da ROM ligada continua pendente.
