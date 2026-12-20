@@ -1,0 +1,90 @@
+name: Componentes
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: components-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: python3 scripts/preflight.py
+      - name: Validar workflows
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -fsSL --retry 3 https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz -o actionlint.tar.gz
+          echo '8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8  actionlint.tar.gz' | sha256sum -c -
+          tar -xzf actionlint.tar.gz actionlint
+          cd "$GITHUB_WORKSPACE"
+          "$RUNNER_TEMP/actionlint" -shellcheck="" .github/workflows/*.yml
+      - run: python3 scripts/audit.py
+      - run: python3 scripts/sources.py check
+      - run: python3 -m unittest discover -s tests -v
+
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      RUSTUP_TOOLCHAIN: 1.89.0
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Preparar Rust e NDK
+        run: |
+          rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --component rustfmt,clippy --target aarch64-linux-android
+          if [[ ! -d "$ANDROID_HOME/ndk/29.0.14206865" ]]; then
+            "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;29.0.14206865"
+          fi
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/29.0.14206865" >> "$GITHUB_ENV"
+      - run: bash scripts/rust-check.sh
+      - run: bash scripts/rust-android.sh
+      - name: Separar binários por plataforma
+        run: |
+          mkdir -p out/core
+          cp reign/core/target/release/reignctl out/core/reignctl-linux-x86_64
+          cp reign/core/target/aarch64-linux-android/release/reignctl out/core/reignctl-android-arm64
+          cd out/core
+          sha256sum reignctl-* > SHA256SUMS
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: reign-core-${{ github.sha }}-${{ github.run_attempt }}
+          path: out/core/
+          if-no-files-found: error
+          retention-days: 5
+
+  apps:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Testar e compilar com JDK 17
+        run: |
+          export JAVA_HOME="$JAVA_HOME_17_X64"
+          export PATH="$JAVA_HOME/bin:$PATH"
+          bash packages/apps/ReignLauncher/tests/run.sh
+          bash scripts/build-apps.sh
+          cd out/apps
+          sha256sum ./*.apk > SHA256SUMS
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: reign-apps-experimental-${{ github.sha }}-${{ github.run_attempt }}
+          path: |
+            out/apps/*.apk
+            out/apps/SHA256SUMS
+          if-no-files-found: error
+          retention-days: 5

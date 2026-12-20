@@ -1,0 +1,35 @@
+name: Validar configuração do kernel ARM64
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kernel-config-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  kconfig:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: LineageOS/android_kernel_motorola_sm6375
+          ref: d38029118fc8af277fd95b6ad0b3c98609fc85e0
+          path: src-kernel
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Preparar ferramentas de Kconfig
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends make clang llvm lld bison flex m4 libelf-dev
+          clang --version
+          ld.lld --version
+          git -C src-kernel rev-parse HEAD
+      - name: Gerar e conferir configuração ARM64
+        run: bash kernel/configure.sh "$PWD/src-kernel" "$RUNNER_TEMP/reign-kconfig"
