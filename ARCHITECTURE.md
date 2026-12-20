@@ -13,3 +13,7 @@ O AVD testa os componentes sobre o sistema genérico do SDK. O produto Cuttlefis
 ## Verificação de módulos fora do dispositivo
 
 O workflow do kernel guarda Image, Module.symvers, inventário e metadados dos ELF. O leitor module_abi.py cruza esses dados com as listas da árvore fogos. Dois leitores independentes usam o mesmo verificador de símbolos e dependências para comparar artefatos oficiais. recovery_abi.py lê o ramdisk LZ4/newc de vendor_boot e vendor_abi.py lê a partição ext4 do payload autenticado. As dependências diretas vêm do ELF e as transitivas de modules.dep. Os três relatórios são evidências de análise estática. As imagens permanecem fora do controle de versão.
+
+## Prévia 1
+
+O Launcher usa a categoria de aplicativo e a indicação legada de jogo, com inversão opcional por componente. O Monitor usa Display e PowerManager em primeiro plano. A importação opcional de APKs pré-compilados é local e preserva os bytes assinados. O fluxo de build separado para fogos e Cuttlefish verifica o resultado pelo nome e hash esperado. Consulte o [guia de engenharia](docs/PREVIEW-1.md).

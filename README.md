@@ -1,6 +1,8 @@
 # ReignOS
 **Your device. Your rules.**
 
+**Prévia 1 de desenvolvimento** · [Guia de fontes, compilação e componentes opcionais](docs/PREVIEW-1.md) · [Evidências](docs/TEST_RESULTS.md)
+
 Distribuição Android experimental baseada na LineageOS 24.0 para Motorola Moto G34 5G (fogos), com componentes também testáveis em AVD. A prioridade é proteger dados e manter compatibilidade antes de otimizar memória.
 
 **Não instale no aparelho principal.** Não há ROM ReignOS instalável, OTA própria, validação física ou promessa de migração sem formatação. A Image de kernel não é boot.img.

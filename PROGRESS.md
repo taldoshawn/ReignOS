@@ -14,6 +14,14 @@
 
 Veja [resultados](docs/TEST_RESULTS.md), [limitações](docs/KNOWN_ISSUES.md) e [continuidade](docs/SESSION_HANDOFF.md).
 
+## Prévia 1 · 20/12/2026
+
+Base pública 61afede, alterações locais até a3e7c9e. [Roteiro de compilação](docs/PREVIEW-1.md). O pacote contém fontes de ReignOS, manifestos e patches. A árvore completa do Android, binários do fabricante, chaves, imagens e ferramentas externas ficam fora.
+
+- Aplicativos 0.2.0-dev compilados. Biblioteca de jogos com ajuste manual, filtro e busca. Monitor com frequência da tela e estado térmico. O retorno ao Launcher3 foi conferido com foco. A rodada local da API 35 tem falhas do sistema e não substitui uma aprovação de estabilidade.
+- Importação local de Calculadora e Relógio verificada com os APKs da referência. Apenas a Calculadora foi instalada no AVD. O pacote de relógio preexistente foi preservado.
+- Inspeção das imagens oficiais e dos arquivos de extração detectou bloqueios que impedem tratá-los como produto pronto. Scripts de build e validação de artefatos preparados. Teste Soong pendente nos dois alvos.
+
 ## Histórico de experimentos em ordem cronológica
 
 A CI de componentes passou em 0a84fec. O teste completo do AVD Android 17 segue reprovado por aborto em mapper.ranchu após a navegação. Ver docs/TEST_RESULTS.md. O auditor de inventário conferiu 14.237 símbolos e os nomes dos sete módulos do recovery.

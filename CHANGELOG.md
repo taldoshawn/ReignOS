@@ -8,3 +8,13 @@
 - Continuidade em oito arquivos na raiz com conferência de main e Actions por scripts/resume.py.
 - Comparação da ABI e das dependências de módulos de laboratório, vendor e recovery. Leitura local da partição vendor autenticada.
 - Controle AOSP independente da instalação do ReignOS, regressão na API 35 e inspeção de estabilidade do system_server.
+
+## Prévia 1 · 20/12/2026
+
+- Launcher e Monitor 0.2.0-dev com biblioteca de jogos, leitura de frequência de tela, estado térmico, economia e acesso às configurações de HOME.
+- Teste de restauração do launcher no AVD 35 e comando de laboratório local.
+- Inventário de cinco listas de extração, inclusive operadoras, rádio FM e arquivos de Wi-Fi Display.
+- Inspeção das nove imagens da cadeia AVB, cabeçalhos de boot v3, DTB e tabela DTBO.
+- Importação opcional de Calculadora e Relógio da referência assinada, com validação de conteúdo antes e depois do build.
+- Preparação do build integrado para Cuttlefish e fogos com configuração local da chave AVB.
+- Ajustes após os ensaios locais para esperar o provisionamento do Android, usar recursos explícitos de português e ler a frequência mesmo antes de anexar a primeira janela.
