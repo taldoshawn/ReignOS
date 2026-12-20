@@ -40,3 +40,5 @@ API 35 aprovada e controle 37 reprovado sem ReignOS. Ver docs/TEST_RESULTS.md. C
 [CI 50638937042](https://github.com/taldoshawn/ReignOS/actions/runs/50638937042) passou em e50030e. scripts/vendor_abi.py passou com a Image de 50579333896, 60 módulos da partição vendor oficial, 4.292 versões, 61 dependências diretas e conferência transitiva de modules.dep. Passaram 27 testes Python. Comparar novamente com 50635442436.
 
 [CI 50639038467](https://github.com/taldoshawn/ReignOS/actions/runs/50639038467) aprovada em 13c2a35. python3 scripts/kernel.py --fetch verificou 15 entradas. Encontradas referências para os sete módulos bloqueados nos três scripts de init do vendor. SHA-256 igual ao das fontes fixadas. Sem executar init.
+
+[CI 50639145607](https://github.com/taldoshawn/ReignOS/actions/runs/50639145607) aprovada em a2f54f2. A comparação local de recovery também confirmou modules.load vazio, ordem de modules.load.recovery e dependências transitivas em /lib/modules/modules.dep no ramdisk autenticado.

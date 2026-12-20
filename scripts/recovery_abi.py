@@ -7,7 +7,10 @@ from pathlib import Path
 import struct
 import sys
 
-from module_abi import check, report
+if __package__:
+    from .module_abi import check, report, verify_banner, verify_dep
+else:
+    from module_abi import check, report, verify_banner, verify_dep
 
 
 def ramdisk(image):
@@ -30,7 +33,7 @@ def ramdisk(image):
     return bytes(result)
 
 
-def entries(data):
+def entries(data, metadata=None):
     pos = 0
     while data[pos:pos+6] == b"070701":
         size = int(data[pos+54:pos+62], 16)
@@ -42,6 +45,11 @@ def entries(data):
             return
         if length < 1 or pos + size > len(data):
             raise ValueError("Truncated CPIO")
+        if metadata is not None and name in ("lib/modules/modules.dep", "lib/modules/modules.load",
+                                              "lib/modules/modules.load.recovery"):
+            if name in metadata:
+                raise ValueError("Duplicate module metadata")
+            metadata[name] = data[pos:pos+size]
         if name.endswith(".ko"):
             yield Path(name).name, data[pos:pos+size]
         pos = (pos + size + 3) & ~3
@@ -82,13 +90,19 @@ def main():
     raw = args.vendor_boot.read_bytes()
     if hashlib.sha256(raw).hexdigest() != expected["sha256"]:
         parser.error("Imagem divergente")
-    modules = [module(name, body) for name, body in entries(ramdisk(raw))]
+    metadata = {}
+    modules = [module(name, body) for name, body in entries(ramdisk(raw), metadata)]
+    if (metadata["lib/modules/modules.load"] or
+            metadata["lib/modules/modules.load.recovery"] !=
+            (args.device_tree / "modules.load.recovery").read_bytes()):
+        parser.error("Listas do ramdisk divergentes")
     recovery = set((args.device_tree / "modules.load.recovery").read_text().splitlines())
     release = "5.4.302-moto-gd38029118fc8"
-    if release.encode() not in (folder / "arch/arm64/boot/Image").read_bytes():
-        parser.error("Versão de referência ausente da Image")
+    verify_banner((folder / "arch/arm64/boot/Image").read_bytes(), release)
     result = check(dict(release=release, modules=modules), (folder / "Module.symvers").read_text(),
                    recovery, recovery)
+    verify_dep(metadata["lib/modules/modules.dep"].decode(), recovery,
+               result["dependencies"], prefix="/lib/modules/")
     print(json.dumps(dict(kernel=summary, reference_modules=len(modules), **result), indent=2))
     return int(bool(result["issues"]))
 

@@ -47,11 +47,7 @@ class ABI(unittest.TestCase):
 
 class Recovery(unittest.TestCase):
     def test_newc(self):
-        import sys
-        from pathlib import Path
-        from unittest.mock import patch
-        with patch.object(sys, "path", [str(Path("scripts").resolve()), *sys.path]):
-            from recovery_abi import entries
+        from scripts.recovery_abi import entries
 
         def record(name, body):
             fields = [0] * 13
@@ -61,6 +57,12 @@ class Recovery(unittest.TestCase):
             data += bytes(-len(data) % 4) + body
             return data + bytes(-len(data) % 4)
 
+        metadata = {}
+        meta = record(b"lib/modules/modules.dep", b"deps")
+        self.assertEqual(list(entries(meta + record(b"TRAILER!!!", b""), metadata)), [])
+        self.assertEqual(metadata["lib/modules/modules.dep"], b"deps")
+        with self.assertRaises(ValueError):
+            list(entries(meta + meta + record(b"TRAILER!!!", b""), {}))
         data = record(b"lib/modules/test.ko", b"binary")
         self.assertEqual(list(entries(data + record(b"TRAILER!!!", b""))), [("test.ko", b"binary")])
         with self.assertRaises(ValueError):
@@ -69,7 +71,7 @@ class Recovery(unittest.TestCase):
 
 class Vendor(unittest.TestCase):
     def test_depmod_transitive(self):
-        from scripts.vendor_abi import verify_dep
+        from scripts.module_abi import verify_dep
         names = ["a.ko", "b.ko", "c-d.ko"]
         a, b, c = ["/vendor/lib/modules/" + n for n in names]
         graph = {"b": ["a"], "c_d": ["b"]}

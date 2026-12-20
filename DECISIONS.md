@@ -5,3 +5,5 @@
 3. Manter root ausente, launcher de fallback, limites térmicos e gerenciamento Android. Não há evidência física para ajustar ZRAM, LMKD, carregamento ou codecs.
 4. Não distribuir o Updater original numa árvore modificada. Um canal próprio exige chaves independentes, proteção de rollback e testes de recuperação. O teste de referência documenta flags inseguras sem aceitá-las para lançamento.
 5. Não há processo permanente para monitoramento. Se IPC privilegiado vier a ser necessário, avaliar AIDL com controle de identidade do chamador, domínio SELinux dedicado e medição de custo antes da integração.
+6. Preservar metadados de módulos antes de verificar a ABI para permitir diagnóstico após uma reprovação. Manter módulos e partições oficiais fora dos artefatos compartilhados. Inspecionar a referência autenticada em memória e comparar sua política de carga com as árvores fixadas.
+7. Separar o controle AOSP da regressão dos componentes. Um aborto do sistema invalida a rodada mesmo se o foco do aplicativo tiver sido confirmado. Preservar o teste de miniaturas e as proteções do sistema.

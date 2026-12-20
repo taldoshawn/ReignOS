@@ -23,6 +23,31 @@ def canonical(name):
     return name.replace("-", "_")
 
 
+def verify_dep(text, inventory, graph, prefix="/vendor/lib/modules/"):
+    def validate(ok, message):
+        if not ok:
+            raise ValueError(message)
+
+    paths = {prefix + n: canonical(n[:-3]) for n in inventory}
+    seen = set()
+    for line in text.splitlines():
+        key, sep, values = line.partition(":")
+        validate(sep and key in paths and key not in seen, "Invalid modules.dep record")
+        seen.add(key)
+        deps = values.split()
+        validate(len(deps) == len(set(deps)) and set(deps) <= paths.keys(), "Invalid dep path")
+        # depmod records transitive dependencies, modinfo lists direct ones.
+        closure = set()
+        stack = list(graph.get(paths[key], []))
+        while stack:
+            item = stack.pop()
+            if item not in closure:
+                closure.add(item)
+                stack.extend(graph.get(item, []))
+        validate(closure == {paths[d] for d in deps}, f"Dependency mismatch for {key}")
+    validate(seen == paths.keys(), "Missing modules.dep entries")
+
+
 def check(evidence, exports, inventory, recovery):
     release = evidence["release"]
     modules = evidence["modules"]

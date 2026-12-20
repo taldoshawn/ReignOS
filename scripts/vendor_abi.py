@@ -6,32 +6,11 @@ from pathlib import Path
 import sys
 
 if __package__:
-    from .module_abi import canonical, check, report, verify_banner
+    from .module_abi import canonical, check, report, verify_banner, verify_dep
     from .ota import LOCK, require, sha
 else:
-    from module_abi import canonical, check, report, verify_banner
+    from module_abi import canonical, check, report, verify_banner, verify_dep
     from ota import LOCK, require, sha
-
-
-def verify_dep(text, inventory, graph):
-    paths = {"/vendor/lib/modules/" + n: canonical(n[:-3]) for n in inventory}
-    seen = set()
-    for line in text.splitlines():
-        key, sep, values = line.partition(":")
-        require(sep and key in paths and key not in seen, "Invalid modules.dep record")
-        seen.add(key)
-        deps = values.split()
-        require(len(deps) == len(set(deps)) and set(deps) <= paths.keys(), "Invalid dep path")
-        # depmod records transitive dependencies, modinfo lists direct ones.
-        closure = set()
-        stack = list(graph.get(paths[key], []))
-        while stack:
-            item = stack.pop()
-            if item not in closure:
-                closure.add(item)
-                stack.extend(graph.get(item, []))
-        require(closure == {paths[d] for d in deps}, f"Dependency mismatch for {key}")
-    require(seen == paths.keys(), "Missing modules.dep entries")
 
 
 def main():
