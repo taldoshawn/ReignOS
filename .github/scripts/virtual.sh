@@ -48,7 +48,12 @@ done
 smoke() {
     local app=$1 component=$2
     local package=${component%/*}
-    emu shell am start -W -n "$component" | tee "$RUNNER_TEMP/start.txt"
+    if [[ "$app" == ReignLauncher ]]; then
+        emu shell cmd package set-home-activity "$component"
+        emu shell am start -W -a android.intent.action.MAIN -c android.intent.category.HOME -n "$component" | tee "$RUNNER_TEMP/start.txt"
+    else
+        emu shell am start -W -n "$component" | tee "$RUNNER_TEMP/start.txt"
+    fi
     grep -q 'Status: ok' "$RUNNER_TEMP/start.txt"
     sleep 3
     if ! emu shell dumpsys window displays | grep 'mCurrentFocus' | grep -F "$package/"; then
