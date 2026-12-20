@@ -5,7 +5,7 @@
 | Componente | Maior evidência atingida |
 |---|---|
 | Plataforma LineageOS 24.0 | Manifestos validados, sync mínimo concluído, patches aplicados e revertidos. Sem ROM integral. |
-| Kernel fogos 5.4.302 | Image ARM64 e 60 módulos compilados, lista de nomes conferida. Sem boot nem teste físico. |
+| Kernel fogos 5.4.302 | Image ARM64 e 60 módulos compilados, ABI estática conferida com o vendor e o recovery oficiais. Sem boot nem teste físico. |
 | Reign Core | Compilado em três alvos. Testes automáticos no Linux e execução virtual Android x86_64. Sem execução física ARM64. |
 | Launcher e Monitor | APKs compilados e abertos em AVD Android 15 e 17. Fluxo de busca aprovado na API 35. |
 | OTA | Autenticação, inspeção e extração da referência oficial testadas. Sem OTA própria. |
@@ -27,7 +27,7 @@ A verificação local de produtos passou nas revisões fixadas, incluindo aplica
 
 Passaram [integração 50635832390](https://github.com/taldoshawn/ReignOS/actions/runs/50635832390) e [CI 50635832044](https://github.com/taldoshawn/ReignOS/actions/runs/50635832044) em 889df6b. AVD 50635655500 falhou novamente. Ver KNOWN_ISSUES.md.
 
-[50636048806](https://github.com/taldoshawn/ReignOS/actions/runs/50636048806) falhou com o mesmo aborto após a busca. CI 50636046181 aprovada. Próxima experiência do AVD isola GLDirectMem e Vulkan em conjunto com o alocador.
+[50636048806](https://github.com/taldoshawn/ReignOS/actions/runs/50636048806) falhou com o mesmo aborto após a busca. CI [50636046181](https://github.com/taldoshawn/ReignOS/actions/runs/50636046181) aprovada. Próxima experiência do AVD isola GLDirectMem e Vulkan em conjunto com o alocador.
 
 Verificação cruzada [registrada em JSON](docs/recovery-abi-18c6696.json) com a Image e Module.symvers de 50579333896 e o vendor_boot da OTA oficial de 19/12. Sete módulos de recovery, 583 versões de símbolos conferidas, uma dependência declarada, zero diferenças detectadas nesse escopo. Não houve carregamento. O teste dos 60 objetos da nova compilação é independente.
 
@@ -46,3 +46,5 @@ API 35 aprovada e controle 37 reprovado sem ReignOS. Ver docs/TEST_RESULTS.md. C
 [CI 50639145607](https://github.com/taldoshawn/ReignOS/actions/runs/50639145607) aprovada em a2f54f2. A comparação local de recovery também confirmou modules.load vazio, ordem de modules.load.recovery e dependências transitivas em /lib/modules/modules.dep no ramdisk autenticado.
 
 Iniciada [CI 50639238559](https://github.com/taldoshawn/ReignOS/actions/runs/50639238559) em 5ee005e.
+
+[Kernel 50635442436](https://github.com/taldoshawn/ReignOS/actions/runs/50635442436) e [CI 50639238559](https://github.com/taldoshawn/ReignOS/actions/runs/50639238559) aprovados. Os três comandos de ABI de BUILD.md passaram localmente. [Relatórios](docs/TEST_RESULTS.md#kernel-arm64-em-fea3ae7). Image e Module.symvers idênticos aos da compilação anterior. python3 scripts/preflight.py --require-aosp reprovou por capacidade.

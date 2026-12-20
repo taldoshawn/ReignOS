@@ -1,0 +1,201 @@
+{
+  "sha256": "db3e16df0260956391ee987b5205f33a709414fce345b28cec27ddbbde13a9d1",
+  "image_bytes": 39328256,
+  "modules": 60,
+  "recovery": 7,
+  "exports": 14237,
+  "module_layout": "0x46c76767",
+  "release": "5.4.302-moto-gd38029118fc8",
+  "vermagic": "5.4.302-moto-gd38029118fc8 SMP preempt mod_unload modversions aarch64",
+  "checked_versions": 4292,
+  "declared_edges": 61,
+  "weak_imports": [],
+  "dependencies": {
+    "adsp_loader_dlkm": [
+      "apr_dlkm"
+    ],
+    "apr_dlkm": [
+      "q6_notifier_dlkm",
+      "snd_event_dlkm"
+    ],
+    "aw882xx_acf": [
+      "q6_dlkm"
+    ],
+    "aw882xx_k419": [
+      "q6_dlkm"
+    ],
+    "bolero_cdc_dlkm": [
+      "q6_dlkm",
+      "snd_event_dlkm"
+    ],
+    "bt_fm_slim": [
+      "btpower"
+    ],
+    "cci_intf": [
+      "camera"
+    ],
+    "fs1815_dlkm": [
+      "q6_dlkm"
+    ],
+    "lzo": [
+      "lzo_compress",
+      "lzo_decompress"
+    ],
+    "lzo_rle": [
+      "lzo_compress",
+      "lzo_decompress"
+    ],
+    "machine_dlkm": [
+      "bolero_cdc_dlkm",
+      "fs1815_dlkm",
+      "q6_dlkm",
+      "snd_event_dlkm",
+      "wcd937x_dlkm",
+      "wcd938x_dlkm",
+      "wcd_core_dlkm"
+    ],
+    "mmi_info": [
+      "mmi_annotate"
+    ],
+    "native_dlkm": [
+      "platform_dlkm",
+      "q6_dlkm"
+    ],
+    "pinctrl_lpi_dlkm": [
+      "q6_dlkm",
+      "q6_notifier_dlkm",
+      "snd_event_dlkm"
+    ],
+    "platform_dlkm": [
+      "apr_dlkm",
+      "machine_dlkm",
+      "q6_dlkm"
+    ],
+    "q6_dlkm": [
+      "apr_dlkm",
+      "snd_event_dlkm"
+    ],
+    "q6_notifier_dlkm": [
+      "q6_pdr_dlkm"
+    ],
+    "rmnet_core": [
+      "rmnet_ctl"
+    ],
+    "rmnet_offload": [
+      "rmnet_core"
+    ],
+    "rmnet_shs": [
+      "rmnet_core"
+    ],
+    "rx_macro_dlkm": [
+      "bolero_cdc_dlkm",
+      "swr_ctrl_dlkm",
+      "wcd_core_dlkm"
+    ],
+    "swr_ctrl_dlkm": [
+      "q6_dlkm",
+      "swr_dlkm"
+    ],
+    "sx937x_sar": [
+      "sensors_class"
+    ],
+    "tx_macro_dlkm": [
+      "bolero_cdc_dlkm",
+      "swr_ctrl_dlkm",
+      "wcd_core_dlkm"
+    ],
+    "va_macro_dlkm": [
+      "bolero_cdc_dlkm",
+      "q6_dlkm",
+      "swr_ctrl_dlkm",
+      "wcd_core_dlkm"
+    ],
+    "wcd937x_dlkm": [
+      "mbhc_dlkm",
+      "swr_dlkm",
+      "wcd9xxx_dlkm",
+      "wcd_core_dlkm"
+    ],
+    "wcd937x_slave_dlkm": [
+      "swr_dlkm"
+    ],
+    "wcd938x_dlkm": [
+      "mbhc_dlkm",
+      "swr_dlkm",
+      "wcd9xxx_dlkm",
+      "wcd_core_dlkm"
+    ],
+    "wcd938x_slave_dlkm": [
+      "swr_dlkm"
+    ],
+    "wcd9xxx_dlkm": [
+      "q6_dlkm"
+    ],
+    "wsa881x_analog_dlkm": [
+      "wcd_core_dlkm"
+    ]
+  },
+  "dependency_order": [
+    "snd_event_dlkm",
+    "btpower",
+    "camera",
+    "chipone_tddi_v2_mmi",
+    "exfat",
+    "fm_ctrl",
+    "fpc1020_mmi",
+    "goodix_fod_mmi",
+    "ilitek_v3_mmi",
+    "ldo_vibrator_mmi",
+    "lzo_compress",
+    "lzo_decompress",
+    "wcd_core_dlkm",
+    "mbhc_dlkm",
+    "mmi_annotate",
+    "mmi_relay",
+    "mmi_smbcharger_iio",
+    "mmi_sys_temp",
+    "q6_pdr_dlkm",
+    "qpnp_adaptive_charge",
+    "rdbg",
+    "rmnet_ctl",
+    "sec_nfc",
+    "sensors_class",
+    "stub_dlkm",
+    "swr_dlkm",
+    "utags",
+    "wlan",
+    "zram",
+    "bt_fm_slim",
+    "cci_intf",
+    "lzo",
+    "lzo_rle",
+    "wsa881x_analog_dlkm",
+    "mmi_info",
+    "q6_notifier_dlkm",
+    "rmnet_core",
+    "sx937x_sar",
+    "wcd937x_slave_dlkm",
+    "wcd938x_slave_dlkm",
+    "apr_dlkm",
+    "rmnet_offload",
+    "rmnet_shs",
+    "adsp_loader_dlkm",
+    "q6_dlkm",
+    "aw882xx_acf",
+    "aw882xx_k419",
+    "bolero_cdc_dlkm",
+    "fs1815_dlkm",
+    "pinctrl_lpi_dlkm",
+    "swr_ctrl_dlkm",
+    "wcd9xxx_dlkm",
+    "rx_macro_dlkm",
+    "tx_macro_dlkm",
+    "va_macro_dlkm",
+    "wcd937x_dlkm",
+    "wcd938x_dlkm",
+    "machine_dlkm",
+    "platform_dlkm",
+    "native_dlkm"
+  ],
+  "issues": []
+}

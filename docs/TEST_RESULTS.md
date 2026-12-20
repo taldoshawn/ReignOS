@@ -43,3 +43,17 @@ Estes testes não medem desempenho físico. O problema afeta o driver virtual in
 - [API 37, 50638477652](https://github.com/taldoshawn/ReignOS/actions/runs/50638477652) falhou sem APKs ou Core do ReignOS. Configurações recebeu foco. Ao voltar à HOME do AOSP, system_server recebeu SIGABRT em TaskSnapshotPer. A pilha inclui TaskSnapshotConvertUtil.copyToSwBitmapDirect e GoldfishMapper::readFromHost.
 - [API 35, 50638482194](https://github.com/taldoshawn/ReignOS/actions/runs/50638482194) passou com foco, HOME, busca, abertura, snapshot, leitura de frames e PID estável. Launcher e Monitor mostraram PSS de 35.599 e 17.569 KiB. O Core contou 11 e 19 quadros elegíveis, dos quais 9 e 15 ultrapassaram o prazo. Amostra de inicialização sob emulação, sem inferência de eficiência ou fluidez no fogos.
 - [CI 50638720404](https://github.com/taldoshawn/ReignOS/actions/runs/50638720404) aprovada em ce6d55f. O passo integrado de ABI exige nova compilação manual. A execução 50635442436 já estava em andamento antes dessa mudança.
+
+## Kernel ARM64 em fea3ae7
+
+[Build 50635442436](https://github.com/taldoshawn/ReignOS/actions/runs/50635442436) aprovado. Artefato [17371312476](https://github.com/taldoshawn/ReignOS/actions/runs/50635442436/artifacts/17371312476) com SHA-256 conferido `c51614c3d6b69309f7307b796267006ac6f829eb4223a810765726e2a643b9af`. Image e Module.symvers idênticos por cmp aos de 50579333896. SHA-256 de Module.symvers `57bca7af75a3a6196e5d96bbd2efd6597dad96be1e6e2b6856938ba2007552eb`. Reproduzir com BUILD.md se o artefato expirar.
+
+Análise local pelo código 5ee005e. Três verificações concluídas com saída 0, 14.237 símbolos exportados e nenhuma divergência detectada. As linhas são verificações separadas com sobreposição de módulos.
+
+| Origem dos módulos | Objetos | Versões de símbolos | Dependências diretas |
+|---|---:|---:|---:|
+| [Build próprio](abi-50635442436/abi.json) | 60 | 4.292 | 61 |
+| [Vendor oficial](abi-50635442436/vendorabi.json) | 60 | 4.292 | 61 |
+| [Recovery oficial](abi-50635442436/recoveryabi.json) | 7 | 583 | 1 |
+
+O grafo direto de vendor coincide com o do build próprio. As listas de carga e os índices de dependências da referência foram conferidos. Sem teste de inserção dos módulos, boot, assinatura de produção ou funcionamento físico. [CI de componentes 50639238559](https://github.com/taldoshawn/ReignOS/actions/runs/50639238559) aprovada.
