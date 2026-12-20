@@ -48,3 +48,5 @@ API 35 aprovada e controle 37 reprovado sem ReignOS. Ver docs/TEST_RESULTS.md. C
 Iniciada [CI 50639238559](https://github.com/taldoshawn/ReignOS/actions/runs/50639238559) em 5ee005e.
 
 [Kernel 50635442436](https://github.com/taldoshawn/ReignOS/actions/runs/50635442436) e [CI 50639238559](https://github.com/taldoshawn/ReignOS/actions/runs/50639238559) aprovados. Os três comandos de ABI de BUILD.md passaram localmente. [Relatórios](docs/TEST_RESULTS.md#kernel-arm64-em-fea3ae7). Image e Module.symvers idênticos aos da compilação anterior. python3 scripts/preflight.py --require-aosp reprovou por capacidade.
+
+[CI 50639605225](https://github.com/taldoshawn/ReignOS/actions/runs/50639605225) aprovada em 8cf0929. Retomada encontrou cinco workflows com GitHub real. 28 testes Python. Catálogo oficial do SDK consultado novamente, AOSP x86_64 37.2 r8 e 37.0 r6 sem revisão posterior. Na tarefa 3, scripts/rust-android.sh passou nos dois alvos Android com Cargo e rustc direto. Corrigida a leitura hexadecimal do alinhamento ELF em Bash após falha na conversão por awk. Os quatro binários passaram e o controle com arquitetura trocada foi rejeitado.

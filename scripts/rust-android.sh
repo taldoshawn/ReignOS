@@ -10,19 +10,19 @@ case "$target" in
   aarch64-linux-android)
     export CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER="$ndk/toolchains/llvm/prebuilt/linux-x86_64/bin/${target}30-clang"
     compiler="$CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER"
-    machine=AArch64
     ;;
   x86_64-linux-android)
     export CARGO_TARGET_X86_64_LINUX_ANDROID_LINKER="$ndk/toolchains/llvm/prebuilt/linux-x86_64/bin/${target}30-clang"
     compiler="$CARGO_TARGET_X86_64_LINUX_ANDROID_LINKER"
-    machine="Advanced Micro Devices X86-64"
     ;;
   *) echo "Unsupported target: $target" >&2; exit 2 ;;
 esac
 "$compiler" --version
 cargo build --offline --locked --release --target "$target"
 bin="target/$target/release/reignctl"
-readelf -h "$bin" | grep -E "Machine: +$machine"
-readelf -lW "$bin" | grep -F 'Requesting program interpreter: /system/bin/linker64'
-readelf -d "$bin" | grep -F 'Shared library: [libc.so]'
-sha256sum "$bin"
+bash ../../scripts/check-core-elf.sh "$bin" "$target"
+# Exercise the Android.bp source entry without Cargo build scripts or generated inputs.
+standalone="target/$target/reignctl-rustc"
+rustc --edition=2021 --crate-name reignctl --target "$target" -D warnings \
+  -C linker="$compiler" -C panic=abort -C opt-level=s src/main.rs -o "$standalone"
+bash ../../scripts/check-core-elf.sh "$standalone" "$target"
