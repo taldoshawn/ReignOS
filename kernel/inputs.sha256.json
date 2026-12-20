@@ -1,0 +1,21 @@
+{
+  "kernel/motorola/sm6375": {
+    "Makefile": "ba3c39938c60ed29560b245c54175ed6fdfd58d2cba57d65082dc630be6ab109",
+    "arch/arm64/configs/vendor/holi-qgki_defconfig": "89faba39283a5baa0777d95953096ae485d77027f6c5a2e93121b7b012e7504e",
+    "arch/arm64/configs/vendor/ext_config/lineage_moto-holi.config": "e32d3291bbb25c1f40b86348f7af44765005f9ea922c03618a42c08d208c9723",
+    "arch/arm64/configs/vendor/ext_config/moto-holi-fogos.config": "adb13a6b47282532a24c35f95f146a1d1dbdcb4d260a6a60875e6a25f818ad60"
+  },
+  "device/motorola/fogos": {
+    "BoardConfig.mk": "5c04388281cbea9a8e83cc85b92dc910d83c004758002f0c7a55cab8e25a2f23",
+    "modules.load": "e809550ae9af9259f58a2e2cc7ce304bbb9ad51400d72b89fa130cc2808462b1",
+    "modules.load.recovery": "862a5080fbc4edcb887de039b685e9b544dddb364cb8ddec8140738e41fd2b5b",
+    "modules.blocklist": "44c49b7a86cfe3588b321066f9ed6cdeaf3d5e70cdb1a649b0f36a6856499335",
+    "init/init.mmi.overlay.rc": "e489e105a410f8384d37bc086f4697b7827c38325a85970b672831edffef4927"
+  },
+  "device/motorola/sm6375-common": {
+    "BoardConfigCommon.mk": "16e310495bf0cc26ad54c337fcffced2847e02238a723d9fff39858ec203c6a2",
+    "vendor.prop": "5aa0a2ab1efab19dca79c2e49d49cb0f5f6690da860a3030022cef18a2fb807c",
+    "rootdir/etc/fstab.qcom": "9ad7205a4a34a8f28538557e4a96fcfe7f7c53121c62840da07a0538d9bb502a",
+    "rootdir/etc/init/hw/init.mmi.rc": "d7cb8bf74794ab3191687204d0b79234b8ff8d5c440e2461a39fa0911270e51b"
+  }
+}
