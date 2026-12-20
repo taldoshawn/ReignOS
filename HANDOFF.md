@@ -6,7 +6,7 @@ Em fea3ae7 foi enviado o coletor. Iniciadas [compilação do kernel 50635442436]
 - Comandos — git fetch origin, git log -10 --oneline origin/main, gh run list --limit 15, python3 -m unittest discover -s tests, python3 scripts/audit.py.
 - Passaram [componentes 50634436953](https://github.com/taldoshawn/ReignOS/actions/runs/50634436953) e [kernel 50579333896](https://github.com/taldoshawn/ReignOS/actions/runs/50579333896). Falhou [AVD 50634437951](https://github.com/taldoshawn/ReignOS/actions/runs/50634437951). Acompanhar builds indicadas abaixo.
 - Bloqueios — o artefato antigo não contém os .ko. Falha gráfica do AVD 37, falta de infraestrutura integral, vendor e testes físicos.
-- Próxima ação — acompanhar compilação, implementar comparação dos dados e testar. Concluir a etapa estática somente com todos os módulos verificados e divergências explícitas. Não instalar.
+- Próxima ação — baixar artefato após conclusão e executar scripts/module_abi.py conforme BUILD.md. Concluir a etapa estática somente com todos os módulos verificados e divergências explícitas. Não instalar.
 
 # Retomada
 

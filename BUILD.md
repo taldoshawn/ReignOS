@@ -73,3 +73,13 @@ gh run download "$ID" --dir "out/runs/$ID"
 ```
 
 Use um diretório novo. Confira SHA256SUMS no diretório de cada componente. Se expirado, compare o SHA com main. Para repetir exatamente o código antigo use um checkout separado do SHA e as instruções dessa revisão. Para testar main atual use gh workflow run ci.yml --ref main, gh workflow run kernel-config.yml --ref main -f image=true ou gh workflow run virtual.yml --ref main -f api=37. Registre o novo ID e acompanhe com gh run watch ID. Nunca dispare por cima de uma execução ativa do mesmo grupo.
+
+## ABI de módulos de uma compilação
+
+Execute o sync mínimo e baixe o artefato kernel-lab da execução com image=true em um diretório novo. Requer Python 3.12. Para um ZIP descompactado em out/kernel use
+
+```sh
+python3 scripts/module_abi.py out/kernel ../android-check/device/motorola/fogos > out/abi.json
+```
+
+A saída 0 indica coerência estática nas verificações implementadas, 1 indica divergências e 2 indica falha estrutural. modinfo, nm e modprobe --show-modversions inspecionam os .ko no runner sem carregá-los. O relatório usa as listas fixadas, header ELF, vermagic, CRCs, fornecedores de símbolos, grafo de dependências fortes e conjunto de recovery. A ordem calculada não substitui modules.load. Os hashes dos .ko identificam os objetos observados no build. Não provam compatibilidade com vendor externo, assinaturas ou execução no telefone. Não misture dados de duas execuções.
