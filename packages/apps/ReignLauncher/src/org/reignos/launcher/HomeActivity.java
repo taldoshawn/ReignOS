@@ -53,7 +53,10 @@ public final class HomeActivity extends Activity {
     private final Runnable reload = this::loadApps;
     private int generation;
     private SharedPreferences prefs;
-    private Set<String> pins;
+    private static final String GAMES = "games", OVERRIDES = "game_overrides";
+    private Set<String> pins, overrides;
+    private boolean gamesOnly;
+    private boolean loaded;
     private Map<String, ResolveInfo> records = Collections.emptyMap();
     private AppIndex index = new AppIndex(Collections.emptyList(), Locale.getDefault());
     private AppAdapter adapter;
@@ -83,6 +86,8 @@ public final class HomeActivity extends Activity {
         }
         prefs = getSharedPreferences("home", MODE_PRIVATE);
         pins = new HashSet<>(prefs.getStringSet(PINS, Collections.emptySet()));
+        overrides = new HashSet<>(prefs.getStringSet(OVERRIDES, Collections.emptySet()));
+        gamesOnly = state != null && state.getBoolean(GAMES);
         isList = prefs.getBoolean(LIST, false);
         grid = findViewById(R.id.apps);
         search = findViewById(R.id.search);
@@ -98,6 +103,7 @@ public final class HomeActivity extends Activity {
             actions(adapter.getItem(position));
             return true;
         });
+        findViewById(R.id.games).setOnClickListener(view -> toggleGames());
         mode.setOnClickListener(view -> {
             isList = !isList;
             prefs.edit().putBoolean(LIST, isList).apply();
@@ -124,6 +130,18 @@ public final class HomeActivity extends Activity {
         arrange();
     }
 
+    @Override protected void onSaveInstanceState(Bundle state) {
+        state.putBoolean(GAMES, gamesOnly);
+        super.onSaveInstanceState(state);
+    }
+
+    private void toggleGames() {
+        gamesOnly = !gamesOnly;
+        resetSearch();
+        showMatches();
+        grid.setSelection(0);
+    }
+
     private void updateClock() {
         Configuration config = getResources().getConfiguration();
         boolean room = HomeLayout.clockFits(config.screenHeightDp, config.fontScale);
@@ -147,8 +165,14 @@ public final class HomeActivity extends Activity {
     private void showMatches() {
         String query = search.getText().toString();
         findViewById(R.id.clear).setVisibility(query.isEmpty() ? View.GONE : View.VISIBLE);
-        heading.setText(query.trim().isEmpty() ? R.string.apps : R.string.results);
-        adapter.submit(index.find(query, pins), pins, records, isList);
+        TextView games = findViewById(R.id.games);
+        games.setText(gamesOnly ? R.string.all : R.string.games);
+        search.setHint(gamesOnly ? R.string.search_games : R.string.search);
+        heading.setText(gamesOnly ? R.string.games :
+                (query.trim().isEmpty() ? R.string.apps : R.string.results));
+        if (loaded) empty.setText(gamesOnly && query.trim().isEmpty() ?
+                R.string.no_games : R.string.no_results);
+        adapter.submit(index.find(query, pins, gamesOnly, overrides), pins, records, isList);
         count.setText(Integer.toString(adapter.getCount()));
     }
 
@@ -174,6 +198,8 @@ public final class HomeActivity extends Activity {
     private void goBack() {
         if (search.hasFocus() || search.length() != 0) {
             resetSearch();
+        } else if (gamesOnly) {
+            toggleGames();
         } else if (getIntent().hasCategory(Intent.CATEGORY_HOME)) {
             grid.smoothScrollToPosition(0);
         } else {
@@ -222,6 +248,7 @@ public final class HomeActivity extends Activity {
     @SuppressWarnings("deprecation")
     private void loadApps() {
         int request = generation;
+        loaded = false;
         empty.setText(R.string.loading);
         empty.setClickable(false);
         loader.execute(() -> {
@@ -238,14 +265,17 @@ public final class HomeActivity extends Activity {
                     if (fresh.put(id, result) != null) continue;
                     CharSequence loaded = result.loadLabel(pm);
                     String label = loaded == null ? pkg : loaded.toString().trim();
-                    entries.add(new AppIndex.Entry(id, pkg, label.isEmpty() ? pkg : label));
+                    ApplicationInfo app = result.activityInfo.applicationInfo;
+                    boolean game = app.category == ApplicationInfo.CATEGORY_GAME
+                            || (app.flags & ApplicationInfo.FLAG_IS_GAME) != 0;
+                    entries.add(new AppIndex.Entry(id, pkg, label.isEmpty() ? pkg : label, game));
                 }
                 AppIndex built = new AppIndex(entries, Locale.getDefault());
                 runOnUiThread(() -> {
                     if (request != generation) return;
                     records = fresh;
                     index = built;
-                    empty.setText(R.string.no_results);
+                    loaded = true;
                     showMatches();
                 });
             } catch (RuntimeException error) {
@@ -280,6 +310,7 @@ public final class HomeActivity extends Activity {
         labels.add(getString(R.string.open));
         labels.add(getString(pinned ? R.string.unpin : R.string.pin));
         labels.add(getString(R.string.info));
+        labels.add(getString(entry.inLibrary(overrides) ? R.string.remove_game : R.string.add_game));
         int flags = info.activityInfo.applicationInfo.flags;
         if ((flags & ApplicationInfo.FLAG_SYSTEM) == 0) labels.add(getString(R.string.uninstall));
         Uri uri = Uri.fromParts("package", entry.packageName, null);
@@ -295,7 +326,12 @@ public final class HomeActivity extends Activity {
                             grid.setSelection(0);
                             break;
                         case 2: start(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, uri)); break;
-                        case 3: start(new Intent(Intent.ACTION_DELETE, uri)); break;
+                        case 3:
+                            if (!overrides.remove(entry.id)) overrides.add(entry.id);
+                            prefs.edit().putStringSet(OVERRIDES, new HashSet<>(overrides)).apply();
+                            showMatches();
+                            break;
+                        case 4: start(new Intent(Intent.ACTION_DELETE, uri)); break;
                         default: throw new AssertionError(i);
                     }
                 })
