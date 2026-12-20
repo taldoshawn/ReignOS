@@ -57,3 +57,23 @@ Colete em condições iguais de carga, temperatura, memória reservada, aplicati
 A partir de b817000, o comando frames recebe por stdin até 4 MiB de FrameStats de dumpsys gfxinfo. A leitura falha para seções incompletas ou sem quadro elegível. Consulte [benchmarks](BENCHMARKS.md) para interpretação e medições após essa mudança.
 
 O script rust-android.sh também compila src/main.rs com rustc direto, edição 2021, sem depender de variáveis do Cargo. scripts/check-core-elf.sh inspeciona ambas as saídas com readelf. Exige arquitetura e linker corretos, pilha sem execução, RELRO, NOW, PIE e segmentos LOAD com alinhamento de pelo menos 16 KiB, sem escrita e execução simultâneas. Rejeita RPATH, RUNPATH e TEXTREL dinâmicos. Este teste de alinhamento não altera as páginas de 4 KiB do kernel fogos e não comprova execução em outro kernel. Repetir no binário real do produto depois de Soong.
+
+## RAM no Reign Core
+
+Com a CLI de cada plataforma, use `reignctl memory` para uma leitura ou `reignctl memory 60 1000 > memoria.jsonl` para um minuto de amostras. O primeiro registro é imediato. A série aceita entre 1 e 3.600 leituras e intervalos de 250 a 60.000 ms. Interrompa com Ctrl+C. A coleta termina sem deixar um serviço residente. O coletor reutiliza a memória de saída, interpreta meminfo e smaps_rollup em uma passagem por arquivo e dispensa a leitura dos drivers de bateria. Os campos de bateria ficam nulos por compatibilidade com o comparador de séries existentes. Não há alteração de LMKD, ZRAM, cache ou processos.
+
+A saída usa JSONL de esquema 1 e `source` igual a `memory`. MemTotal é a RAM visível ao kernel. MemAvailable é uma estimativa de quanto o sistema consegue disponibilizar para aplicações. MemFree constitui uma leitura separada. A diferença MemTotal − MemAvailable aparece em `estimated_unavailable_kib` e `mem_unavailable_kib`. Inclui toda a carga do sistema e dos apps. Não representa o consumo isolado do Android. Para essa análise, confira também o PSS dos processos, a pressão PSI e os eventos de LMKD. A leitura de KReclaimable já inclui SReclaimable. Somar esses campos ao valor de MemAvailable contaria memória em duplicidade.
+
+As metas usam GB decimais e o cálculo considera a resolução de 1.024 bytes de meminfo.
+
+- `target_available_2gb` exige ao menos 1.953.125 KiB disponíveis.
+- `target_unavailable_1gb` exige no máximo 976.562 KiB indisponíveis.
+- `target_both` indica o cumprimento simultâneo na amostra.
+- `available_shortfall_kib` e `unavailable_excess_kib` medem as distâncias respectivas em KiB. Descrevem duas condições sobre a mesma RAM e não devem ser somadas.
+- Se faltar uma estimativa válida de MemAvailable, os indicadores ficam nulos. A memória livre e o cache não substituem o dado. MemTotal ausente, repetido ou zero constitui erro.
+
+O modo também preserva os campos já documentados de swap, ZRAM0 em bytes, PSI em porcentagem, páginas de memória e PSS do próprio processo. Os campos opcionais indisponíveis ficam nulos. Para comparar séries de mesmo ambiente, use `python3 scripts/rust-benchmark.py compare base.jsonl candidata.jsonl`. Calcule as metas no mesmo intervalo de repouso da referência, em diversas inicializações. O Monitor no Android usa a API do framework e pode divergir do instante e da metodologia do kernel.
+
+### Validação local em 20/12/2026
+
+Na árvore do ReignOS, passaram `bash scripts/rust-check.sh` com 12 testes, formatação, Clippy, CLI, JSON e comparador, além de `bash scripts/rust-android.sh` e `bash scripts/rust-android.sh x86_64-linux-android` com NDK r29, Cargo, rustc e inspeção ELF. Um ensaio Linux x86_64 conferiu 12 amostras de 250 ms e validou os limites em bytes e a compatibilidade com o comparador. Nessa série, o PSS mediano do coletor foi 533 KiB. Em 100 processos separados com `memory`, o PSS mediano foi 473 KiB, o tempo mediano incluindo criação do processo foi 1,018 ms e o p95 foi 1,697 ms. Executável Linux de 430.832 bytes. O host não apresentou PSI nem mm_stat de ZRAM0, registrados como nulos. Esses dados medem o coletor no Linux e não demonstram economia de RAM na ROM ou no Moto G34.
