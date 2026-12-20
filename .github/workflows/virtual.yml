@@ -1,18 +1,27 @@
 name: Testar APKs e Core no emulador
 on:
   workflow_dispatch:
+    inputs:
+      api:
+        type: choice
+        description: API Android do AVD
+        options: ['37', '35']
+        default: '37'
+
 
 permissions:
   contents: read
 
 concurrency:
-  group: virtual-${{ github.ref }}
+  group: virtual-${{ inputs.api }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   emulator:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
+    env:
+      REIGN_API: ${{ inputs.api }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -37,7 +46,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: avd-api35-${{ github.sha }}-${{ github.run_attempt }}
+          name: avd-api${{ inputs.api }}-${{ github.sha }}-${{ github.run_attempt }}
           path: out/virtual/*.png
           if-no-files-found: warn
           retention-days: 3

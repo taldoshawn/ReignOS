@@ -6,10 +6,16 @@ set -euo pipefail
 export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
 export ANDROID_AVD_HOME="$RUNNER_TEMP/avds"
 mkdir -p "$ANDROID_AVD_HOME" out/virtual
-image='system-images;android-35;default;x86_64'
+case "$REIGN_API" in
+    35) platform=android-35; rev=2 ;;
+    37) platform=android-37.0; rev=6 ;;
+    *) exit 2 ;;
+esac
+image="system-images;$platform;default;x86_64"
 sdkmanager --install emulator "$image"
-grep -Eq '^Pkg.Revision[[:space:]]*=[[:space:]]*2([.]0)*[[:space:]]*$' \
-    "$ANDROID_HOME/system-images/android-35/default/x86_64/source.properties"
+props="$ANDROID_HOME/system-images/$platform/default/x86_64/source.properties"
+cat "$props"
+grep -Eq "^Pkg.Revision[[:space:]]*=[[:space:]]*${rev}([.]0)*[[:space:]]*$" "$props"
 emulator -version
 emulator -accel-check
 avd="reign_${GITHUB_RUN_ID}_${GITHUB_RUN_ATTEMPT}"
@@ -30,6 +36,9 @@ done
 [[ $(emu shell getprop sys.boot_completed | tr -d '\r') == 1 ]]
 [[ $(emu shell getprop ro.kernel.qemu | tr -d '\r') == 1 ]]
 emu emu avd name | tr -d '\r' | grep -Fx "$avd"
+sdk=$(emu shell getprop ro.build.version.sdk | tr -d '\r')
+echo "SDK: $sdk"
+[[ "$sdk" == "$REIGN_API" ]]
 emu shell wm dismiss-keyguard
 emu shell getprop ro.build.fingerprint
 for app in ReignLauncher ReignMonitor; do
