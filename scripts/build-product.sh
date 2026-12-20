@@ -37,11 +37,21 @@ fi
 # Keep Android build system variables separate from our shell's checks.
 (
     set +eo pipefail
+    # Ignore a previous Android shell and never auto-select its last product.
+    unset TOP ANDROID_BUILD_TOP TARGET_PRODUCT TARGET_RELEASE TARGET_BUILD_VARIANT LINEAGE_BUILD
+    export USE_LEFTOVERS=0
     # shellcheck disable=SC1091
     source build/envsetup.sh || exit 1
-    breakfast "$reign_device" userdebug || exit 1
-    [[ "$TARGET_PRODUCT" == "lineage_$reign_device" && "$TARGET_BUILD_VARIANT" == userdebug ]] || exit 1
-    [[ -n "$ANDROID_PRODUCT_OUT" && -n "$ANDROID_BUILD_TOP" ]] || exit 1
+    [[ "$ANDROID_BUILD_TOP" == "${reign_dir%/vendor/reign}" ]] || exit 1
+    # Pinned LineageOS lunch invokes roomservice, which can sync over a verified
+    # checkout on product errors. Use the same selection without that fallback.
+    # shellcheck disable=SC1091
+    source vendor/lineage/vars/aosp_target_release || exit 1
+    [[ -n "$aosp_target_release" ]] || exit 1
+    check_product "lineage_$reign_device" "$aosp_target_release" || exit 1
+    _lunch_meat "lineage_$reign_device" "$aosp_target_release" userdebug || exit 1
+    [[ "$TARGET_PRODUCT" == "lineage_$reign_device" && "$TARGET_BUILD_VARIANT" == userdebug &&
+       "$TARGET_RELEASE" == "$aosp_target_release" && -n "$ANDROID_PRODUCT_OUT" ]] || exit 1
     if [[ $reign_device == fogos ]]; then
         [[ "$(build/soong/soong_ui.bash --dumpvar-mode BOARD_AVB_ENABLE)" == true &&
            "$(build/soong/soong_ui.bash --dumpvar-mode BOARD_AVB_ALGORITHM)" == SHA256_RSA4096 &&
