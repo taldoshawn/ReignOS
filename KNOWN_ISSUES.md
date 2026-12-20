@@ -1,6 +1,6 @@
 # Bloqueios conhecidos
 
-- Prévia 1 em AVD 35 sem KVM com reinício de system_server antes da instalação e aplicativos do sistema sem resposta, inclusive System UI. A segunda instância foi encerrada sem fluxo completo. Repetir o ensaio com aceleração. A imagem 37 continua bloqueada pelos resultados anteriores.
+- Prévia 1 em AVD 35 sem KVM com reinício de system_server antes da instalação e aplicativos do sistema sem resposta, inclusive System UI. A segunda instância foi encerrada sem fluxo completo. O fluxo com KVM passou na API 35 após as correções. Isso não explica todas as falhas locais sem aceleração nem valida a API 37. A imagem 37 continua bloqueada pelos resultados anteriores.
 - A referência de 19/12 usa SHA256_RSA2048 em vbmeta_system. Dois hashes finais de Wi-Fi Display divergiram das listas de extração. Inspecionar o material original e os ajustes upstream, sem substituir os hashes só para aprovar a conferência.
 - Sem build integral, vendor licenciado completo, cadeia própria de assinatura, boot, migração ou recuperação testados. A referência de 19/12 tem flags AVB 3. Nenhum canal de atualização ativo.
 - O kernel avulso ainda não compõe boot.img com módulos, DTBO e vendor_boot compatíveis. Não reutilize módulos de outra compilação.

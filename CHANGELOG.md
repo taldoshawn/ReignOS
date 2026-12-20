@@ -11,6 +11,9 @@
 
 ## Prévia 1 · 20/12/2026
 
+- A seleção do produto usa a árvore Android conferida e rejeita um alvo ausente sem invocar a sincronização automática do LineageOS.
+- O teste de HOME verifica se o launcher voltou à tela antes da captura. Também aguarda a troca de papel mesmo quando o sistema retorna uma resposta vazia ou exibe o seletor por alguns instantes. Falhas no ADB, seletor persistente ou ausência de foco continuam reprovando o teste.
+
 - Launcher e Monitor 0.2.0-dev com biblioteca de jogos, leitura de frequência de tela, estado térmico, economia e acesso às configurações de HOME.
 - Teste de restauração do launcher no AVD 35 e comando de laboratório local.
 - Inventário de cinco listas de extração, inclusive operadoras, rádio FM e arquivos de Wi-Fi Display.
