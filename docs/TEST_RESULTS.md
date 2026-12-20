@@ -1,8 +1,18 @@
 # Evidências de validação
 
+## GitHub Actions · 20/12/2026
+
+GitHub Actions em [df86a25](https://github.com/taldoshawn/ReignOS/commit/df86a25cea15249e2f5dfa35dbdcbe38ce101c82). Componentes [50651751192](https://github.com/taldoshawn/ReignOS/actions/runs/50651751192) e Android 15 com KVM [50651649855](https://github.com/taldoshawn/ReignOS/actions/runs/50651649855). Na etapa anterior, 8fb7de7, foram conferidos componentes [50651148610](https://github.com/taldoshawn/ReignOS/actions/runs/50651148610), fontes [50651220569](https://github.com/taldoshawn/ReignOS/actions/runs/50651220569) e OTA [50651225578](https://github.com/taldoshawn/ReignOS/actions/runs/50651225578).
+
+- A compilação de componentes e as verificações passaram. A validação de fontes passou, incluindo os patches de produto. O teste do seletor de produto usa uma árvore simulada e exige falha sem sincronizar quando o alvo não existe. As verificações locais passaram com 50 testes Python, 26 asserções Java e ShellCheck em nível de erro.
+- Na primeira rodada com KVM [50651112734](https://github.com/taldoshawn/ReignOS/actions/runs/50651112734), o log registrou o Launcher3 em foco enquanto a captura ainda mostrava o Monitor. A correção aguarda uma árvore de interface cujo nó raiz pertença ao pacote esperado e confirma o foco novamente. Dois testes cobrem a janela anterior e a interface ausente. A nova execução [50651649855](https://github.com/taldoshawn/ReignOS/actions/runs/50651649855) verificou busca, abertura do Monitor, restauração da HOME e estabilidade do processo de sistema. As quatro capturas foram conferidas.
+- SHA-256 do ZIP de evidências do emulador 50651649855, conferido após baixar pelo GitHub, `fe314fc879b8d60aedc475b0f36adc019f1b8e723ebf080db975e9f31e953185`. O Launcher ultrapassou o prazo de renderização em 14 de 18 quadros válidos e o Monitor em 16 de 18. A amostra curta com inicialização em um emulador mede o fluxo funcional e não permite concluir que a interface está fluida no aparelho.
+- A verificação da OTA de referência passou porque identificou e sinalizou o bloqueio esperado de AVB com flags 3. Os arquivos WfdCommon.jar e WfdService.apk da imagem final podem ter sido reempacotados ou assinados pelo build. Os hashes do material de extração continuam obrigatórios.
+- O escopo da automação é a compilação de módulos avulsos e a validação das referências. Não houve geração de boot.img do ReignOS, build Soong completo ou inicialização física. O kernel 5.4 foi avaliado em uma rodada anterior.
+
 ## Ensaio local · Prévia 1 · 20/12/2026
 
-Base pública 61afede. Série local até a3e7c9e. Não houve nova execução no GitHub. As rodadas públicas abaixo pertencem às respectivas revisões anteriores.
+Base pública 61afede. Série local até a3e7c9e. Esta etapa foi executada localmente antes das rodadas do GitHub. As rodadas públicas abaixo pertencem às respectivas revisões anteriores.
 
 | Verificação | Resultado e limite |
 |---|---|

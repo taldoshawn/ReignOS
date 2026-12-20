@@ -2,7 +2,11 @@
 
 Esta entrega contém o código do projeto e as revisões necessárias para obter as fontes externas. O ZIP de fontes não é uma atualização, nem contém firmware, chaves ou imagens para instalar. Alvo de engenharia: Moto G34 5G XT2363-1 RETBR, SM6375, ARM64, LineageOS 24.0, Android 17. O produto continua sendo lineage_fogos. A identificação adicional do build não oficial é ReignOS-0.2-dev.
 
-## Aplicar a série em um clone
+## Usar a revisão do GitHub
+
+Um clone que já contenha esta prévia e um ZIP atual já incluem as alterações. Pule a aplicação da série nesses casos. O arquivo .patch da primeira entrega local é anterior às correções adicionais que foram validadas no GitHub. Use o histórico do repositório ou o ZIP atualizado para reproduzir a versão com os testes mais recentes. Invoque ambos os scripts de laboratório com Bash.
+
+## Aplicar a série local original em um clone antigo
 
 Use a cópia limpa da base 61afede5f1765a6760c74db9273a3a79cab7a5ac com identidade Git configurada. Mantenha o arquivo .patch ao lado do clone. O teste abaixo interrompe a aplicação se a base for outra ou houver alterações. Se usar o ZIP, pule este passo.
 
