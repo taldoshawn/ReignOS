@@ -1,0 +1,30 @@
+<resources>
+    <string name="app_name">Reign Launcher</string>
+    <string name="settings">Preferências</string>
+    <string name="clock">Mostrar relógio</string>
+    <string name="compact">Grade compacta</string>
+    <string name="choose_home">Escolher tela inicial</string>
+    <string name="search">Buscar aplicativos</string>
+    <string name="clear">Limpar busca</string>
+    <string name="apps">Aplicativos</string>
+    <string name="results">Resultados</string>
+    <string name="no_results">Nenhum aplicativo encontrado</string>
+    <string name="loading">Carregando aplicativos…</string>
+    <string name="failed">Erro ao listar aplicativos. Toque para tentar de novo.</string>
+    <string name="list">Mostrar lista</string>
+    <string name="grid">Mostrar grade</string>
+    <string name="open">Abrir</string>
+    <string name="pin">Fixar no topo</string>
+    <string name="unpin">Desafixar</string>
+    <string name="pinned">%1$s, fixado</string>
+    <string name="info">Informações do aplicativo</string>
+    <string name="uninstall">Desinstalar</string>
+    <string name="actions">Opções de %1$s</string>
+    <string name="unavailable">Esta ação está indisponível.</string>
+    <string name="games">Jogos</string>
+    <string name="all">Todos</string>
+    <string name="search_games">Buscar jogos</string>
+    <string name="add_game">Adicionar aos jogos</string>
+    <string name="remove_game">Remover dos jogos</string>
+    <string name="no_games">Nenhum jogo na biblioteca. Toque em Todos e mantenha um aplicativo pressionado para adicioná-lo.</string>
+</resources>
