@@ -83,3 +83,5 @@ python3 scripts/module_abi.py out/kernel ../android-check/device/motorola/fogos 
 ```
 
 A saída 0 indica coerência estática nas verificações implementadas, 1 indica divergências e 2 indica falha estrutural. modinfo, nm e modprobe --show-modversions inspecionam os .ko no runner sem carregá-los. O relatório usa as listas fixadas, header ELF, vermagic, CRCs, fornecedores de símbolos, grafo de dependências fortes e conjunto de recovery. A ordem calculada não substitui modules.load. Os hashes dos .ko identificam os objetos observados no build. Não provam compatibilidade com vendor externo, assinaturas ou execução no telefone. Não misture dados de duas execuções.
+
+Execute `python3 scripts/check_products.py` com rede e Git para baixar somente as duas árvores necessárias em uma pasta temporária e validar os patches e a reversão. O teste verifica nomes dos módulos Soong, inclusão no produto, ausência do canal de atualização antigo e escopo do fragmento e do AVB. A configuração restrita ao virtual não altera o BoardConfig físico. O teste não executa Soong. O workflow upstream-check.yml também faz esta verificação.

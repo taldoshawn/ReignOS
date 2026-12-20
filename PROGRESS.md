@@ -20,3 +20,5 @@ Em fea3ae7 foi enviado o coletor. Iniciadas [compilação do kernel 50635442436]
 
 CI 50635441122 aprovada. Implementado scripts/module_abi.py com quatro testes unitários adicionais. 23 testes Python passaram localmente. Validação de dados reais depende da execução 50635442436.
 - CI [50635585790](https://github.com/taldoshawn/ReignOS/actions/runs/50635585790) aprovada em a20f435. Em 83c6dd5 iniciados [AVD 50635655500](https://github.com/taldoshawn/ReignOS/actions/runs/50635655500) e [CI 50635655068](https://github.com/taldoshawn/ReignOS/actions/runs/50635655068). Testar GLDMA e GLDMA2 desativados somente no AVD 37, exigir estabilidade do PID do system_server e ausência de aborto.
+
+A verificação local de produtos passou nas revisões fixadas, incluindo aplicação, inspeção e reversão com git diff limpo nos dois modos. CI 50635655068 aprovada.

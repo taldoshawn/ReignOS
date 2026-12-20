@@ -18,5 +18,6 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 scripts/sources.py check
+      - run: python3 scripts/check_products.py
       - run: python3 scripts/kernel.py --fetch
       - run: python3 scripts/sources.py upstream
