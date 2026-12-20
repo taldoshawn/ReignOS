@@ -7,7 +7,7 @@ export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools
 export ANDROID_AVD_HOME="$RUNNER_TEMP/avds"
 mkdir -p "$ANDROID_AVD_HOME" out/virtual
 case "$REIGN_API" in
-    35) ram=4096; platform=android-35; tag=default; rev=2; gpu=swiftshader ;;
+    35) ram=4096; platform=android-35; tag=default; rev=2; gpu=swangle ;;
     37) ram=3072; platform=android-37.2; tag=default; rev=8; gpu=swiftshader
         ;;
     *) exit 2 ;;
@@ -49,6 +49,9 @@ changed_home=no
 cleanup() {
     local status=$?
     trap - EXIT
+    if [[ $status -ne 0 ]]; then
+        tail -100 "$RUNNER_TEMP/avd.log" | grep -iE 'error|signal|fault|renderer|crash|fatal' | cut -c1-200 || true
+    fi
     if [[ $verified == yes && $status -ne 0 ]]; then
         emu shell logcat -b events -d | grep -E 'am_anr|am_crash|am_watchdog' >out/virtual/failure-events.txt || true
         if [[ $changed_home == yes ]]; then
@@ -130,6 +133,8 @@ emu shell am start -W -a android.intent.action.MAIN -c android.intent.category.H
 grep -q 'Status: ok' "$RUNNER_TEMP/start.txt"
 if [[ "$REIGN_API" == 35 ]]; then
     python3 "$home_test" active | tee -a out/virtual/home.log
+    bash .github/scripts/screenshot.sh FirstDraw
+    emu shell logcat -b crash -d | grep -E 'FATAL EXCEPTION|Fatal signal|Abort message' || true
 fi
 python3 "$home_test"
 if [[ "$REIGN_API" == 35 ]]; then
