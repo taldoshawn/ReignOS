@@ -1,0 +1,7 @@
+rust_binary {
+    name: "reignctl",
+    crate_name: "reignctl",
+    srcs: ["src/main.rs"],
+    edition: "2021",
+    host_supported: true,
+}
