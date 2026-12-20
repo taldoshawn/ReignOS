@@ -1,8 +1,8 @@
 # RETOMAR DAQUI
 
-- Acompanhar [AVD 50637679436](https://github.com/taldoshawn/ReignOS/actions/runs/50637679436) e [CI 50637677558](https://github.com/taldoshawn/ReignOS/actions/runs/50637677558) em 64057f3. Teste comparativo com imagem Google APIs 37.0 r7 com 6 GiB no runner. Marco anterior 171edfb com 583 versões verificadas em sete módulos oficiais. Ver KNOWN_ISSUES.md.
+- Acompanhar [AVD 50638083878](https://github.com/taldoshawn/ReignOS/actions/runs/50638083878) e [CI 50638082890](https://github.com/taldoshawn/ReignOS/actions/runs/50638082890) em 56fe11f. Teste comparativo com AOSP 37.2 r8 e host opcional 37.4.4. Marco anterior 171edfb com 583 versões verificadas em sete módulos oficiais. Ver KNOWN_ISSUES.md.
 Em fea3ae7 foi enviado o coletor. Iniciadas [compilação do kernel 50635442436](https://github.com/taldoshawn/ReignOS/actions/runs/50635442436) e [CI 50635441122](https://github.com/taldoshawn/ReignOS/actions/runs/50635441122). Conferir gh run view 50635442436 antes de repetir. Recuperar module-evidence.json e Module.symvers do mesmo artefato.
-- Último marco concluído — continuidade na raiz e inventário de 60 módulos. Último commit técnico de referência 64057f3. Base documental 3666a03.
+- Último marco concluído — continuidade na raiz e inventário de 60 módulos. Último commit técnico de referência 56fe11f. Base documental 3666a03.
 - Tarefa atual — 1. A etapa pendente é capturar metadados dos .ko reais no runner antes de seu descarte. Arquivos kernel/build.sh, scripts/kernel_report.py, .github/workflows/kernel-config.yml e tests/test_kernel.py.
 - Comandos — git fetch origin, git log -10 --oneline origin/main, gh run list --limit 15, python3 -m unittest discover -s tests, python3 scripts/audit.py.
 - Passaram [componentes 50634436953](https://github.com/taldoshawn/ReignOS/actions/runs/50634436953) e [kernel 50579333896](https://github.com/taldoshawn/ReignOS/actions/runs/50579333896). Falhou [AVD 50634437951](https://github.com/taldoshawn/ReignOS/actions/runs/50634437951). Verificar execuções no início desta seção.
