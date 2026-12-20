@@ -1,7 +1,7 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/home" android:layout_width="match_parent" android:layout_height="match_parent"
     android:orientation="vertical" android:focusable="true" android:focusableInTouchMode="true">
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+    <LinearLayout android:id="@+id/brand_row" android:layout_width="match_parent" android:layout_height="wrap_content"
         android:layout_marginStart="20dp" android:layout_marginEnd="12dp"
         android:layout_marginTop="6dp" android:gravity="center_vertical">
         <ImageView android:layout_width="32dp" android:layout_height="32dp"
@@ -39,7 +39,7 @@
         <ImageButton android:id="@+id/clear" style="@style/ToolButton"
             android:visibility="gone" android:src="@drawable/ic_clear" android:contentDescription="@string/clear"/>
     </LinearLayout>
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+    <LinearLayout android:id="@+id/heading_row" android:layout_width="match_parent" android:layout_height="wrap_content"
         android:layout_marginStart="22dp" android:layout_marginEnd="12dp"
         android:layout_marginTop="6dp" android:gravity="center_vertical">
         <TextView android:id="@+id/heading" android:layout_width="wrap_content"

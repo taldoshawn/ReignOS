@@ -12,6 +12,7 @@ import android.content.SharedPreferences;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
+import android.content.res.Configuration;
 import android.graphics.Insets;
 import android.net.Uri;
 import android.os.Build;
@@ -124,18 +125,20 @@ public final class HomeActivity extends Activity {
     }
 
     private void updateClock() {
-        boolean room = getResources().getConfiguration().screenHeightDp >= 540;
+        Configuration config = getResources().getConfiguration();
+        boolean room = HomeLayout.clockFits(config.screenHeightDp, config.fontScale);
+        boolean collapsed = !room && search.hasFocus();
+        findViewById(R.id.brand_row).setVisibility(collapsed ? View.GONE : View.VISIBLE);
+        findViewById(R.id.heading_row).setVisibility(collapsed ? View.GONE : View.VISIBLE);
         boolean show = room && prefs.getBoolean(CLOCK, true) && !search.hasFocus();
         findViewById(R.id.clock_block).setVisibility(show ? View.VISIBLE : View.GONE);
     }
 
     private void arrange() {
         updateClock();
-        int width = getResources().getConfiguration().screenWidthDp - 24;
-        int cell = prefs.getBoolean(COMPACT, false) ? 67 : 82;
-        float scale = Math.max(1f, getResources().getConfiguration().fontScale);
-        int columns = Math.max(1, Math.min(9, (int) (width / (cell * scale))));
-        grid.setNumColumns(isList ? 1 : columns);
+        Configuration config = getResources().getConfiguration();
+        grid.setNumColumns(HomeLayout.columns(config.screenWidthDp, config.fontScale,
+                isList, prefs.getBoolean(COMPACT, false)));
         mode.setImageResource(isList ? R.drawable.ic_grid : R.drawable.ic_list);
         mode.setContentDescription(getString(isList ? R.string.grid : R.string.list));
         showMatches();
