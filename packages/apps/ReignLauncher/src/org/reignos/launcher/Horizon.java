@@ -9,7 +9,7 @@ import android.graphics.drawable.*;
 final class Horizon extends Drawable {
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.DITHER_FLAG);
     private final boolean ocean;
-    private final Picture art = new Picture();
+    private final Bitmap art = Bitmap.createBitmap(420,900,Bitmap.Config.ARGB_8888);
     private boolean dim;
 
     private void ribbon(Canvas c, Path shape, float x1, float y1, float x2, float y2,
@@ -20,7 +20,7 @@ final class Horizon extends Drawable {
 
     Horizon(boolean ocean) {
         this.ocean = ocean;
-        Canvas c = art.beginRecording(420,900);
+        Canvas c = new Canvas(art);
         ribbon(c,sky(),0,0,350,610,0xff101a47,0xff424498,0xff99599c,0xff191648);
         // Two folds meet just above the app shelf. No backdrop blur or image buffers.
         paint.setShader(new RadialGradient(354,255,270,palette(new int[]{
@@ -51,7 +51,7 @@ final class Horizon extends Drawable {
         ribbon(c,fold(538,94,703,315,534,793,false),65,558,11,776,
                 0xff20347e,0xff14195d,0xff0a1039,0xff080d27);
         ribbon(c,sky(),0,0,0,900,0x22081236,0x00040928,0x5a050923,0x33030e26,0x7004091c);
-        art.endRecording();
+        paint.setFilterBitmap(true);
         paint.setShader(null);
     }
     private int[] palette(int[] colors) {
@@ -81,12 +81,8 @@ final class Horizon extends Drawable {
         if (dim != value) { dim = value; invalidateSelf(); }
     }
     @Override public void draw(Canvas c) {
-        int restore = c.save();
-        Rect b = getBounds();
-        c.translate(b.left,b.top);
-        c.scale(b.width()/420f,b.height()/900f);
-        c.drawPicture(art);
-        c.restoreToCount(restore);
+        // One scaled texture instead of re-playing overlapping GPU gradients on each frame.
+        c.drawBitmap(art,null,getBounds(),paint);
         if (dim) c.drawColor(0xb9080c18);
     }
     @Override public void setAlpha(int alpha) {}

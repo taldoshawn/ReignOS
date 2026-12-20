@@ -3,7 +3,6 @@ package org.reignos.launcher;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.graphics.Bitmap;
-import android.graphics.Canvas;
 import android.graphics.drawable.Drawable;
 import android.util.LruCache;
 import android.view.View;
