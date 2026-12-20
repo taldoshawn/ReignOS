@@ -1,5 +1,20 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="48dp" android:height="48dp" android:viewportWidth="48" android:viewportHeight="48">
-    <path android:fillColor="#191D22" android:pathData="M24,0a24,24 0,1 0,0.01,0Z"/>
-    <path android:fillColor="#C6F887" android:pathData="M6,24H14L20,11L28,30L32,21H42V25H35L28,40L20,21L17,28H6Z"/>
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="48dp" android:height="48dp" android:viewportWidth="100" android:viewportHeight="100">
+    <!-- Match the launcher glyph even when another HOME is selected. -->
+    <path android:pathData="M50,0 C92,0 100,8 100,50 C100,92 92,100 50,100 C8,100 0,92 0,50 C0,8 8,0 50,0 Z"
+        android:strokeColor="#44FFFFFF" android:strokeWidth="1.5">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="22" android:startY="0"
+                android:endX="75" android:endY="100"
+                android:startColor="#293F62" android:endColor="#09162C"/>
+        </aapt:attr>
+    </path>
+    <path android:strokeColor="#5565FFDB" android:strokeWidth="5"
+        android:pathData="M15,50 A35,35 0,1 1,85 50 A35,35 0,1 1,15 50 Z"/>
+    <path android:strokeColor="#64FFDC" android:strokeWidth="5" android:strokeLineCap="round"
+        android:pathData="M40.94,83.81 A35,35 0,1 1,83.47 39.77"/>
+    <path android:strokeColor="#7FFFE1" android:strokeWidth="5"
+        android:strokeLineJoin="round" android:strokeLineCap="round"
+        android:pathData="M24,53 H36 L45,32 L55,68 L64,48 H76"/>
 </vector>
