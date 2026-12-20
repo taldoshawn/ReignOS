@@ -32,7 +32,7 @@ jobs:
       - name: Preparar ferramentas de Kconfig
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends make clang llvm lld bison flex m4 libelf-dev libssl-dev bc python-is-python3 libncurses-dev
+          sudo apt-get install -y --no-install-recommends make clang llvm lld bison flex m4 libelf-dev libssl-dev bc python-is-python3 libncurses-dev kmod binutils
           clang --version
           ld.lld --version
           git -C src-kernel rev-parse HEAD
@@ -43,6 +43,9 @@ jobs:
           MODE: ${{ inputs.image && 'image' || 'objects' }}
         run: |
           bash kernel/build.sh "$PWD/src-kernel" "$RUNNER_TEMP/reign-kconfig" "$MODE"
+      - name: Coletar versão, símbolos e dependências dos módulos sem carregar
+        if: inputs.image
+        run: python3 scripts/collect_modules.py "$RUNNER_TEMP/reign-kconfig"
       - name: Preservar somente os resultados experimentais
         if: success() && inputs.image
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -51,6 +54,7 @@ jobs:
           path: |
             ${{ runner.temp }}/reign-kconfig/arch/arm64/boot/Image
             ${{ runner.temp }}/reign-kconfig/compiled-modules.txt
+            ${{ runner.temp }}/reign-kconfig/module-evidence.json
             ${{ runner.temp }}/reign-kconfig/Module.symvers
           retention-days: 3
           if-no-files-found: error
