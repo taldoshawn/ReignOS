@@ -14,6 +14,8 @@
 
 Veja [resultados](docs/TEST_RESULTS.md), [limitações](docs/KNOWN_ISSUES.md) e [continuidade](docs/SESSION_HANDOFF.md).
 
+## Histórico de experimentos em ordem cronológica
+
 A CI de componentes passou em 0a84fec. O teste completo do AVD Android 17 segue reprovado por aborto em mapper.ranchu após a navegação. Ver docs/TEST_RESULTS.md. O auditor de inventário conferiu 14.237 símbolos e os nomes dos sete módulos do recovery.
 
 Em fea3ae7 foi enviado o coletor. Iniciadas [compilação do kernel 50635442436](https://github.com/taldoshawn/ReignOS/actions/runs/50635442436) e [CI 50635441122](https://github.com/taldoshawn/ReignOS/actions/runs/50635441122). Conferir gh run view 50635442436 antes de repetir. Recuperar module-evidence.json e Module.symvers do mesmo artefato.
@@ -42,3 +44,5 @@ API 35 aprovada e controle 37 reprovado sem ReignOS. Ver docs/TEST_RESULTS.md. C
 [CI 50639038467](https://github.com/taldoshawn/ReignOS/actions/runs/50639038467) aprovada em 13c2a35. python3 scripts/kernel.py --fetch verificou 15 entradas. Encontradas referências para os sete módulos bloqueados nos três scripts de init do vendor. SHA-256 igual ao das fontes fixadas. Sem executar init.
 
 [CI 50639145607](https://github.com/taldoshawn/ReignOS/actions/runs/50639145607) aprovada em a2f54f2. A comparação local de recovery também confirmou modules.load vazio, ordem de modules.load.recovery e dependências transitivas em /lib/modules/modules.dep no ramdisk autenticado.
+
+Iniciada [CI 50639238559](https://github.com/taldoshawn/ReignOS/actions/runs/50639238559) em 5ee005e.

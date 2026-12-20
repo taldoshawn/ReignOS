@@ -1,13 +1,12 @@
 # RETOMAR DAQUI
 
-- API 35 aprovada e controle 37 reprovado sem ReignOS. Ver docs/TEST_RESULTS.md. CI [50638720404](https://github.com/taldoshawn/ReignOS/actions/runs/50638720404) aprovada. Extração local de vendor aprovada com --vendor. Comparação de vendor passou contra 50579333896. Repetir com 50635442436 conforme BUILD.md.
-Em fea3ae7 foi enviado o coletor. Iniciadas [compilação do kernel 50635442436](https://github.com/taldoshawn/ReignOS/actions/runs/50635442436) e [CI 50635441122](https://github.com/taldoshawn/ReignOS/actions/runs/50635441122). Conferir gh run view 50635442436 antes de repetir. Recuperar module-evidence.json e Module.symvers do mesmo artefato.
-- Último marco concluído — continuidade na raiz e inventário de 60 módulos. Último commit técnico de referência 13c2a35. Base documental 3666a03.
-- Tarefa atual — 1. A etapa pendente é capturar metadados dos .ko reais no runner antes de seu descarte. Arquivos kernel/build.sh, scripts/kernel_report.py, .github/workflows/kernel-config.yml e tests/test_kernel.py.
-- Comandos — git fetch origin, git log -10 --oneline origin/main, gh run list --limit 15, python3 -m unittest discover -s tests, python3 scripts/audit.py.
-- Passaram [componentes 50634436953](https://github.com/taldoshawn/ReignOS/actions/runs/50634436953) e [kernel 50579333896](https://github.com/taldoshawn/ReignOS/actions/runs/50579333896). Falhou [AVD 50634437951](https://github.com/taldoshawn/ReignOS/actions/runs/50634437951). Verificar execuções no início desta seção.
-- Bloqueios — o artefato antigo não contém os .ko. Falha gráfica do AVD 37, falta de infraestrutura integral, vendor e testes físicos.
-- Próxima ação — baixar artefato após conclusão e executar scripts/module_abi.py conforme BUILD.md. Concluir a etapa estática somente com todos os módulos verificados e divergências explícitas. Não instalar.
+- Último marco concluído — comparação estática do kernel 50579333896 com 60 módulos de vendor e sete de recovery da OTA de 19/12/2026. Versões e dependências conferidas. Último commit técnico de referência 5ee005e.
+- Tarefa atual — 1. Aguardar [kernel 50635442436](https://github.com/taldoshawn/ReignOS/actions/runs/50635442436) em fea3ae7 e [CI 50639238559](https://github.com/taldoshawn/ReignOS/actions/runs/50639238559) em 5ee005e. Não repetir enquanto ativos.
+- Etapa exata — recuperar kernel-lab, descompactar em pasta nova e executar scripts/module_abi.py, scripts/vendor_abi.py e scripts/recovery_abi.py conforme BUILD.md. Arquivos de entrada Image, module-evidence.json, compiled-modules.txt e Module.symvers da mesma execução. Recriar vendor e vendor_boot da OTA fixada se necessário.
+- Comandos — python3 scripts/resume.py, git fetch origin, git log -10 --oneline origin/main, gh run view 50635442436, python3 -m unittest discover -s tests, python3 scripts/audit.py.
+- Testes aprovados — 27 testes Python locais e [AVD 35 50638482194](https://github.com/taldoshawn/ReignOS/actions/runs/50638482194). Reprovado [controle 37 50638477652](https://github.com/taldoshawn/ReignOS/actions/runs/50638477652) sem ReignOS. Ver docs/TEST_RESULTS.md.
+- Bloqueios — mapper.ranchu no AVD 37, capacidade insuficiente para Soong integral, licenças de vendor, assinatura e ausência de teste físico.
+- Próxima ação — verificar conclusão dos dois jobs. Registrar relatórios sem binários e comparar hashes. Critérios de conclusão da etapa estática — mesmos 60 módulos, sete no recovery, zero divergências de símbolos, versões e dependências. Não instalar.
 
 ## Operação independente
 
