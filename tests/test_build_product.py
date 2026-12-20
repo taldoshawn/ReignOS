@@ -33,7 +33,14 @@ _lunch_meat() {
     export TARGET_PRODUCT="$1" TARGET_RELEASE="$2" TARGET_BUILD_VARIANT="$3"
     export ANDROID_PRODUCT_OUT="$PWD/out"
 }
-m() { echo "m $*" >> commands; }
+m() {
+    echo "m $*" >> commands
+    if [[ -z "$*" && -n "$TARGET_BOOTANIMATION" ]]; then
+        mkdir -p out/product/media
+        cp "$TARGET_BOOTANIMATION" out/product/media/bootanimation.zip || return 1
+        if [[ -e swap-zip ]]; then echo invalid >> out/product/media/bootanimation.zip; fi
+    fi
+}
 """)
 
     def write(self, name, data):
@@ -42,11 +49,12 @@ m() { echo "m $*" >> commands; }
         file.write_text(data)
         return file
 
-    def build_virtual(self):
+    def build_virtual(self, animation='0'):
         return subprocess.run(
             ['bash', self.build, 'virtual'], cwd=self.top, capture_output=True,
             env=dict(os.environ, ANDROID_HOME=str(self.top), TOP='/some/old/tree',
-                     USE_LEFTOVERS='1', TARGET_PRODUCT='lineage_fogos'), timeout=10)
+                     USE_LEFTOVERS='1', TARGET_PRODUCT='lineage_fogos',
+                     REIGN_BOOT_ANIMATION=animation), timeout=60)
 
     def test_uses_verified_checkout(self):
         result = self.build_virtual()
@@ -61,3 +69,18 @@ m() { echo "m $*" >> commands; }
         self.assertNotEqual(result.returncode, 0)
         self.assertFalse((self.top / 'commands').exists())
         self.assertFalse((self.top / 'unexpected-sync').exists())
+
+    def test_boot_package_verified_before_target_files(self):
+        self.write('vendor/reign/scripts/BootAnimation.java',
+                   SCRIPT.with_name('BootAnimation.java').read_text())
+        result = self.build_virtual('1')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertTrue((self.top/'out/product/media/bootanimation.zip').is_file())
+        (self.top/'commands').unlink()
+        self.write('swap-zip', '')
+        self.assertNotEqual(self.build_virtual('1').returncode, 0)
+        self.assertNotIn('target-files-package', (self.top/'commands').read_text())
+
+    def test_invalid_animation_option_aborts(self):
+        self.assertNotEqual(self.build_virtual('yes').returncode, 0)
+        self.assertFalse((self.top/'commands').exists())
