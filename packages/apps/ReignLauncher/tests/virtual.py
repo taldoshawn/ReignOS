@@ -93,16 +93,34 @@ def check_home(mode, original=None):
     wait_home(expected)
     shell("input", "keyevent", "KEYCODE_HOME")
     wait_home(expected, focus=True)
+    if mode == "restore":
+        wait_visible_home(expected)
     print("HOME resolvida e em foco", expected)
 
 
-def find(resource, value=None):
+def ui_trees():
     path = "/data/local/tmp/reign-launcher.xml"
     for _ in range(4):
         shell("rm", "-f", path)
         if "dumped" not in shell("uiautomator", "dump", path).lower():
             continue
-        document = ET.fromstring(adb("exec-out", "cat", path))
+        yield ET.fromstring(adb("exec-out", "cat", path))
+
+
+def wait_visible_home(expected):
+    # Input focus can change before the old activity's last frame disappears.
+    package = component(expected).split("/")[0]
+    for tree in ui_trees():
+        root = tree.find("node")
+        if root is not None and root.get("package") == package:
+            time.sleep(1)
+            wait_home(expected, focus=True)
+            return
+    raise RuntimeError("Interface da HOME ainda ausente: " + package)
+
+
+def find(resource, value=None):
+    for document in ui_trees():
         for node in document.iter("node"):
             if node.get("resource-id") != "org.reignos.launcher:id/" + resource:
                 continue
