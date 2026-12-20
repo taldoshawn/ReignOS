@@ -4,7 +4,7 @@
 
 - Na tela inicial Reign, as medianas foram 2,803 GB disponíveis, 1,200 GB livres e 1,308 GB indisponíveis. Nenhuma das 24 leituras chegou ao limite de 1 GB indisponível. Ainda falta comparar com a LineageOS em repouso e sob uso real no mesmo hardware.
 - Dos quadros HWUI com prazo, 15/15 do Launcher e 7/7 do Monitor terminaram atrasados. A amostra curta de abertura com renderização por software não comprova fluidez no aparelho. Na primeira rodada houve corte da barra de status inclusive no Launcher3. Na nova captura a barra apareceu completa. Validar densidade, recortes e rotação em outros perfis.
-- A Central pertence ao Launcher. O controle de brilho afeta só a janela. A integração no Settings é um patch testado isoladamente. O Reign Root edita recusas locais e não concede nem revoga privilégios de sistema. A autenticação real com bloqueio seguro ainda precisa de teste.
+- A Central pertence ao Launcher. O controle de brilho afeta só a janela. A integração no Settings é um patch testado isoladamente. O Reign Root edita recusas locais e não concede nem revoga privilégios de sistema. A confirmação do Android passou no AVD em [50661994129](https://github.com/taldoshawn/ReignOS/actions/runs/50661994129). Ainda falta testar a entrada pelo Settings integrado e as restrições de perfil.
 
 ## Histórico e demais restrições
 

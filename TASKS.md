@@ -7,7 +7,7 @@ Ordem de prioridade. Um bloqueio permite avançar em tarefas independentes. Os c
 | 1 | Análise estática concluída em 50635442436 | Kernel d3802911. ELF, vermagic, CRC e dependências conferidos. Repetir a cada nova compilação. Testar carga real após 7. |
 | 2 | Bloqueada no mapper.ranchu | Controle AOSP também aborta. Validar nova imagem corrigida. Repetir fluxo integral sem abortos e sem ocultar falhas. |
 | 3 | Parcial | Snapshot, memória e frames do Core passaram no AVD 35. ARM64 compilado, sem execução física. Falta Soong com 5. |
-| 4 | Validada em AVD 35 | Prévia 2 com oito telas e restauração da HOME em [50657275949](https://github.com/taldoshawn/ReignOS/actions/runs/50657275949). Testar credencial local e rotação em AVD. Conferir Settings no produto com 5. |
+| 4 | Validada em AVD 35 | Prévia 2 com oito telas e restauração da HOME em [50657275949](https://github.com/taldoshawn/ReignOS/actions/runs/50657275949). Confirmação local e reprodução da abertura em aplicativo validadas em [50661994129](https://github.com/taldoshawn/ReignOS/actions/runs/50661994129). Testar rotação e fontes ampliadas em AVD. Conferir Settings no produto com 5. |
 | 5 | Bloqueada por capacidade | Validar build integral Cuttlefish em infraestrutura gratuita com armazenamento e RAM adequados. |
 | 6 | Parcial | Sync mínimo passou. Scripts de init, módulos, 959 caminhos de vendor e duas cópias de firmware de toque conferidos. Cinco listas revisadas. Resolver diferenças em WfdCommon.jar e WfdService.apk, origem e licenças de vendor e firmware. |
 | 7 | Depende de 1, 5, 6 | Referência inspecionada e reprovada na política local de AVB. Empacotar módulos, DTB, DTBO, ramdisks e boot. Exigir AVB, chaves externas e recuperação comprovada. |

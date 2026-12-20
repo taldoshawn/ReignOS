@@ -1,5 +1,15 @@
 # Estado do ReignOS
 
+## Abertura · 20/12/2026 · [PR 3](https://github.com/taldoshawn/ReignOS/pull/3)
+
+O AVD 35 [50661994129](https://github.com/taldoshawn/ReignOS/actions/runs/50661994129) executou o código de [0ab2402](https://github.com/taldoshawn/ReignOS/commit/0ab240220018b25cdb15adfbb7e23aa8338d7f52). O teste de reprodução decodificou os 144 PNGs do ZIP em um app descartável. A comparação de 152.064 pixels RGB no quadro 90 não encontrou diferenças. A captura mostra o aplicativo de teste depois da inicialização do AOSP. A partida da imagem integrada continua pendente.
+
+No mesmo ensaio, cancelar a confirmação manteve o histórico vazio. O Android confirmou a criação e a remoção de uma regra de bloqueio para `com.android.calendar`. A negação explícita e a volta à negação padrão persistiram após reiniciar o processo do Monitor. O teste removeu a credencial temporária. Reign Root continua sem conceder privilégios.
+
+Na tela inicial Reign, o emulador registrou medianas de 2,841 GB disponíveis, 1,256 GB livres e 1,270 GB indisponíveis. O processo do Launcher teve PSS de 55,3 MiB. A meta de 1 GB indisponível e 2 GB livres permanece aberta.
+
+Após essa rodada, o Core passou a distinguir a duração impossível no registro de frames do Launcher. A correção passou no host com o registro original e compilou para os dois alvos Android. Repetir o ensaio de interface com o novo Core ao testar rotação. Ver [análise](docs/BENCHMARKS.md).
+
 ## Prévia 2 · 20/12/2026
 
 Revisão técnica [aa076c2](https://github.com/taldoshawn/ReignOS/commit/aa076c2a5a22485bc6653e8882be5e40376768f3) do [PR 2](https://github.com/taldoshawn/ReignOS/pull/2). Componentes [50657150199](https://github.com/taldoshawn/ReignOS/actions/runs/50657150199) e AVD 35 [50657275949](https://github.com/taldoshawn/ReignOS/actions/runs/50657275949) aprovados. A verificação das fontes [50655413219](https://github.com/taldoshawn/ReignOS/actions/runs/50655413219) passou em [2cdc401](https://github.com/taldoshawn/ReignOS/commit/2cdc40102a602cae4ce4f1c5a71627146c6e8a91), com os mesmos patches e referências.
