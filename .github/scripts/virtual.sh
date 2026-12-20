@@ -39,6 +39,7 @@ emu emu avd name | tr -d '\r' | grep -Fx "$avd"
 sdk=$(emu shell getprop ro.build.version.sdk | tr -d '\r')
 echo "SDK: $sdk"
 [[ "$sdk" == "$REIGN_API" ]]
+emu shell settings put system screen_off_timeout 600000
 emu shell wm dismiss-keyguard
 emu shell getprop ro.build.fingerprint
 for app in ReignLauncher ReignMonitor; do
@@ -62,6 +63,7 @@ smoke() {
 }
 smoke ReignMonitor org.reignos.monitor/.MonitorActivity
 smoke ReignLauncher org.reignos.launcher/.HomeActivity
+python3 packages/apps/ReignLauncher/tests/virtual.py
 
 # O AVD não emula o chipset ARM. Compilar a mesma CLI para seu ABI x86_64.
 export RUSTUP_TOOLCHAIN=1.89.0
@@ -79,4 +81,3 @@ for dump in out/virtual/*.frames; do
     emu shell -T "$cli" frames < "$dump" | tee "$dump.json"
     jq -e '.source == "hwui" and .frames > 0' "$dump.json"
 done
-python3 packages/apps/ReignLauncher/tests/virtual.py
