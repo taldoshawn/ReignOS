@@ -1,0 +1,7 @@
+# Decisões
+
+1. Priorizar APKs e CLI independentes devido à capacidade medida. Preservar os alvos da LineageOS reduz divergências de produto. A configuração Cuttlefish permite trabalhar sem blobs Motorola.
+2. Verificar e extrair a OTA sem remontar partições. Qualquer substituição invalida a assinatura original. Permissões, capabilities, contextos, atributos, árvores de integridade e tamanhos de grupo precisam ser reconstruídos com as ferramentas da plataforma.
+3. Manter root ausente, launcher de fallback, limites térmicos e gerenciamento Android. Não há evidência física para ajustar ZRAM, LMKD, carregamento ou codecs.
+4. Não distribuir o Updater original numa árvore modificada. Um canal próprio exige chaves independentes, proteção de rollback e testes de recuperação. O teste de referência documenta flags inseguras sem aceitá-las para lançamento.
+5. Não há processo permanente para monitoramento. Se IPC privilegiado vier a ser necessário, avaliar AIDL com controle de identidade do chamador, domínio SELinux dedicado e medição de custo antes da integração.

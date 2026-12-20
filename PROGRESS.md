@@ -1,0 +1,17 @@
+# Estado do ReignOS
+
+**Experimental, sem imagem instalável.** Main iniciada em 2b6f5b8. Desenvolvimento local no Cloud e no GitHub Actions gratuito. A sessão não acessou o telefone e não publicou releases.
+
+| Componente | Maior evidência atingida |
+|---|---|
+| Plataforma LineageOS 24.0 | Manifestos validados, sync mínimo concluído, patches aplicados e revertidos. Sem ROM integral. |
+| Kernel fogos 5.4.302 | Image ARM64 e 60 módulos compilados, lista de nomes conferida. Sem boot nem teste físico. |
+| Reign Core | Compilado em três alvos. Testes automáticos no Linux e execução virtual Android x86_64. Sem execução física ARM64. |
+| Launcher e Monitor | APKs compilados e abertos em AVD Android 15 e 17. Fluxo de busca aprovado na API 35. |
+| OTA | Autenticação, inspeção e extração da referência oficial testadas. Sem OTA própria. |
+| Segurança | Root ausente. Sem validação física de SELinux, chaves, dados, rollback ou recuperação. |
+| Demais funções | Planejadas ou investigadas. Ver ROADMAP.md. Nenhum ganho de memória ou bateria no fogos foi demonstrado. |
+
+Veja [resultados](docs/TEST_RESULTS.md), [limitações](docs/KNOWN_ISSUES.md) e [continuidade](docs/SESSION_HANDOFF.md).
+
+A CI de componentes passou em 0a84fec. O teste completo do AVD Android 17 segue reprovado por aborto em mapper.ranchu após a navegação. Ver docs/TEST_RESULTS.md. O auditor de inventário conferiu 14.237 símbolos e os nomes dos sete módulos do recovery.

@@ -15,3 +15,5 @@ Distribuição Android experimental baseada na LineageOS 24.0 para Motorola Moto
 Consulte [estado](PROJECT_STATE.md), [resultados](docs/TEST_RESULTS.md), [build na nuvem](docs/BUILD.md), [arquitetura](docs/ARCHITECTURE.md), [aparelho](docs/DEVICE_FOGOS.md), [recuperação](docs/RECOVERY.md) e [roadmap](ROADMAP.md).
 
 Código original sob Apache-2.0 salvo indicação específica. Fragmento de kernel GPL-2.0-only. Os componentes externos mantêm suas licenças. Nenhum blob de fornecedor é distribuído neste Git.
+
+[Retomar](HANDOFF.md) · [Progresso](PROGRESS.md) · [Fila](TASKS.md) · [Build](BUILD.md) · [Decisões](DECISIONS.md) · [Problemas conhecidos](KNOWN_ISSUES.md)

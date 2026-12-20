@@ -1,3 +1,12 @@
+# Continuidade obrigatória entre contas
+
+1. Leia AGENTS.md, HANDOFF.md, PROGRESS.md, TASKS.md, ARCHITECTURE.md, DECISIONS.md, KNOWN_ISSUES.md e BUILD.md. Consulte ROADMAP.md e docs/TEST_RESULTS.md. Use o repositório como memória integral. Não dependa de conversas, credenciais ou disco da conta anterior.
+2. Uma sessão por vez. Confira origin em https://github.com/taldoshawn/ReignOS, git status -sb, git fetch origin, git log -12 --oneline --decorate --all, git diff e git diff --cached. Preserve edições. Com árvore limpa em main, use git merge --ff-only origin/main. Nunca force push. Só crie outra branch por necessidade técnica.
+3. Consulte gh run list --limit 15 e gh run view ID. Compare SHA, resultados e artefatos com HANDOFF. Procure commits depois do último marco e builds interrompidas, inclusive se um push ocorreu antes do registro do ID. Recupere logs e acompanhe jobs ativos sem disparar duplicatas.
+4. Retome automaticamente a primeira tarefa incompleta e executável de TASKS.md. Registre bloqueios e avance na próxima independente. Use somente recursos gratuitos. Não publique releases.
+5. Faça commits pequenos e frequentes e envie cada etapa relevante para origin main. Antes de trabalhos demorados e logo após disparos, atualize RETOMAR DAQUI, PROGRESS e TASKS com estado parcial, comandos, erros, critérios, SHA técnico, IDs e links. Documente como recuperar ou recompilar artefatos. Use git fetch e confira o remoto após push. Não espere o fim da sessão. Não grave segredos ou dados privados.
+6. Em conta nova, use apenas o acesso próprio autorizado do GitHub. Verifique permissões sem compartilhar tokens. Caso falte escrita, preserve commits locais e informe a divergência. Os documentos da raiz são canônicos. Mantenha os atalhos antigos funcionais.
+
 # Como trabalhar no ReignOS
 
 - Leia PROJECT_STATE.md e docs/SESSION_HANDOFF.md antes de iniciar uma tarefa. Confira git status, histórico, remoto e as últimas execuções do Actions. Preserve trabalho anterior. Comunique resultados em pt-BR.
@@ -7,4 +16,4 @@
 - Nenhuma operação no celular do usuário. Não instalar, formatar, alterar slots, boot, firmware ou recovery. Teste apenas no host e em emuladores descartáveis. Nunca sugerir troca de slot como backup. Nenhum artefato experimental é indicado para uso diário.
 - Mantenha SELinux Enforcing, AVB, criptografia, sandbox, proteção térmica, elétrica e auditiva. Sem ocultação, falsificação de integridade ou acesso privilegiado implícito. Root desligado por padrão, sujeito a autenticação e revogação verificáveis. Nunca empacote chave privada. Sem IA embarcada, publicidade ou telemetria desnecessária.
 - Prefira recursos sob demanda, Rust onde mensurável, componentes Android existentes e apps agrupados. Não manipule métricas de memória. Não invente ganhos, resultados, links, funções ou compatibilidade. Diferencie planejado, desenvolvimento, implementação, compilação, teste automático, virtual, físico e aptidão diária. Testes de drivers e de recuperação exigem hardware de laboratório.
-- Atualize PROJECT_STATE.md, ROADMAP.md, CHANGELOG.md e docs (arquitetura, decisões, fontes, build, limitações, resultados, benchmarks, recuperação e passagem de sessão). Informe links, revisões, falhas, correções, artefatos e a próxima ação ao encerrar. Nunca aceite uma OTA sem verificar origem, dispositivo, assinatura e integridade.
+- Atualize PROGRESS.md, ROADMAP.md, CHANGELOG.md e docs (arquitetura, decisões, fontes, build, limitações, resultados, benchmarks, recuperação e passagem de sessão). Informe links, revisões, falhas, correções, artefatos e a próxima ação ao encerrar. Nunca aceite uma OTA sem verificar origem, dispositivo, assinatura e integridade.
