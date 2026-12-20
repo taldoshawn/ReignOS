@@ -1,0 +1,67 @@
+#!/usr/bin/env bash
+# Executar apenas em runner descartável do GitHub. Nenhum dispositivo USB é alvo.
+set -euo pipefail
+[[ ${GITHUB_ACTIONS:-} == true && ${RUNNER_ENVIRONMENT:-} == github-hosted ]] ||
+    { echo "Exige runner hospedado do GitHub Actions." >&2; exit 1; }
+export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
+export ANDROID_AVD_HOME="$RUNNER_TEMP/avds"
+mkdir -p "$ANDROID_AVD_HOME" out/virtual
+image='system-images;android-35;default;x86_64'
+sdkmanager --install emulator "$image"
+grep -Eq '^Pkg.Revision[[:space:]]*=[[:space:]]*2([.]0)*[[:space:]]*$' \
+    "$ANDROID_HOME/system-images/android-35/default/x86_64/source.properties"
+emulator -version
+emulator -accel-check
+avd="reign_${GITHUB_RUN_ID}_${GITHUB_RUN_ATTEMPT}"
+echo no | avdmanager create avd -n "$avd" -k "$image" -d pixel_6
+emu() { timeout 60 adb -s emulator-5554 "$@"; }
+adb start-server
+emulator -avd "$avd" -port 5554 -no-snapshot -no-window -no-audio -no-boot-anim \
+    -gpu swiftshader -accel on -memory 3072 -cores 2 >"$RUNNER_TEMP/avd.log" 2>&1 &
+pid=$!
+trap 'kill "$pid" 2>/dev/null || true' EXIT
+for _ in {1..120}; do
+    kill -0 "$pid" || { tail -30 "$RUNNER_TEMP/avd.log"; exit 1; }
+    if [[ $(emu shell getprop sys.boot_completed 2>/dev/null | tr -d '\r') == 1 ]]; then
+        break
+    fi
+    sleep 3
+done
+[[ $(emu shell getprop sys.boot_completed | tr -d '\r') == 1 ]]
+[[ $(emu shell getprop ro.kernel.qemu | tr -d '\r') == 1 ]]
+emu emu avd name | tr -d '\r' | grep -Fx "$avd"
+emu shell wm dismiss-keyguard
+emu shell getprop ro.build.fingerprint
+for app in ReignLauncher ReignMonitor; do
+    emu install "out/apps/$app.apk"
+done
+smoke() {
+    local app=$1 component=$2
+    local package=${component%/*}
+    emu shell am start -W -n "$component" | tee "$RUNNER_TEMP/start.txt"
+    grep -q 'Status: ok' "$RUNNER_TEMP/start.txt"
+    sleep 3
+    if ! emu shell dumpsys window displays | grep 'mCurrentFocus' | grep -F "$package/"; then
+        emu shell logcat -d -b crash -t 40
+        return 1
+    fi
+    emu shell pidof "$package"
+    emu exec-out screencap -p > "out/virtual/$app.png"
+    file "out/virtual/$app.png" | grep 'PNG image data'
+    emu shell dumpsys meminfo "$package" | grep -E 'TOTAL PSS|TOTAL RSS'
+}
+smoke ReignMonitor org.reignos.monitor/.MonitorActivity
+smoke ReignLauncher org.reignos.launcher/.HomeActivity
+
+# O AVD não emula o chipset ARM. Compilar a mesma CLI para seu ABI x86_64.
+export RUSTUP_TOOLCHAIN=1.89.0
+rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --target x86_64-linux-android
+ndk="$ANDROID_HOME/ndk/29.0.14206865"
+if [[ ! -d $ndk ]]; then sdkmanager --install "ndk;29.0.14206865"; fi
+export ANDROID_NDK_HOME="$ndk"
+bash scripts/rust-android.sh x86_64-linux-android
+cli=/data/local/tmp/reignctl
+emu push reign/core/target/x86_64-linux-android/release/reignctl "$cli"
+emu shell chmod 700 "$cli"
+emu shell "$cli" snapshot | tee "$RUNNER_TEMP/snapshot.json"
+jq -e '.schema == 1 and (.mem_total_kib | type == "number") and .mem_total_kib > 0' "$RUNNER_TEMP/snapshot.json"
