@@ -41,7 +41,8 @@ python3 "$here/scripts/sources.py" verify .repo/reign.xml
 projects=()
 if [[ "$mode" == minimal ]]; then
     projects=(device/motorola/fogos device/motorola/sm6375-common hardware/samsung_slsi/nfc
-        hardware/motorola hardware/qcom-caf/common tools/extract-utils vendor/lineage)
+        hardware/motorola hardware/qcom-caf/common tools/extract-utils vendor/lineage
+        packages/apps/Settings)
 fi
 "$launcher" sync -c --no-clone-bundle --no-tags -j2 "${projects[@]}"
 python3 "$here/scripts/sources.py" verify .repo/reign.xml --tree "$PWD"

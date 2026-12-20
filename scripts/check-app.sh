@@ -8,7 +8,7 @@ case "$app" in
   ReignLauncher)
     pkg=org.reignos.launcher
     activity=HomeActivity
-    expected="package: $pkg"$'\n'"uses-permission: name='android.permission.REQUEST_DELETE_PACKAGES'"
+    expected="package: $pkg"$'\n'"uses-permission: name='android.permission.REQUEST_DELETE_PACKAGES'"$'\n'"uses-permission: name='android.permission.MODIFY_AUDIO_SETTINGS'"
     ;;
   ReignMonitor)
     pkg=org.reignos.monitor

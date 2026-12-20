@@ -9,6 +9,7 @@ import xml.etree.ElementTree as ET
 ROOT = Path(__file__).resolve().parents[1]
 PATCHES = {
     "vendor/lineage": ("updates", "virtual"),
+    "packages/apps/Settings": ("settings-root",),
     "device/motorola/fogos": ("fogos-product", "fogos-board"),
 }
 
@@ -18,7 +19,7 @@ def plan(tree, virtual_only, undo):
             for n in ET.parse(ROOT / "manifests" / f).getroot()}
     steps = []
     for path, names in PATCHES.items():
-        if virtual_only and path != "vendor/lineage":
+        if virtual_only and path == "device/motorola/fogos":
             continue
         repo = tree / path
         git = ["git", "-C", str(repo)]

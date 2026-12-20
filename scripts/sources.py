@@ -22,7 +22,7 @@ DEVICE = {
     "kernel/motorola/sm6375": "android_kernel_motorola_sm6375",
 }
 WATCH = set(DEVICE) | {
-    "android", "build/make", "tools/extract-utils", "vendor/lineage",
+    "android", "build/make", "tools/extract-utils", "vendor/lineage", "packages/apps/Settings",
     "hardware/qcom-caf/common", "hardware/qcom-caf/sm8350/audio",
     "hardware/qcom-caf/sm8350/display", "device/qcom/sepolicy_vndr/legacy-um",
 }
@@ -106,7 +106,7 @@ def verify_tree(projects, tree):
     """Valida o checkout mínimo, sem baixar o kernel ou executar código dele."""
     needed = {"device/motorola/fogos"}
     partial = (set(DEVICE) - {"kernel/motorola/sm6375"}) | {
-        "hardware/qcom-caf/common", "tools/extract-utils"
+        "hardware/qcom-caf/common", "tools/extract-utils", "vendor/lineage", "packages/apps/Settings"
     }
     for path in sorted(partial | {"android"}):
         root = tree / (".repo/manifests" if path == "android" else path)
