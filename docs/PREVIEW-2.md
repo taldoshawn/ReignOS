@@ -32,7 +32,7 @@ O usuário pode adicionar um bloqueio local ou retornar à negação padrão. Ca
 
 A política só representa recusas locais, sem backend privilegiado. Nenhuma regra nesta versão é aplicada ao KernelSU ou a módulos externos. A tela não verifica se existe outro mecanismo de root no Android. Não há su próprio, elevação, persistência de autorizações, revogação de sessões em andamento ou administração de módulos. Uma integração no kernel precisará de revisão específica, identidade de aplicativo verificável e controle de acesso independente da interface.
 
-O APK de laboratório passou na inspeção de assinatura v3 e na leitura do manifesto compilado. Os 26 testes de política em Java cobrem negativas, cancelamento, tempo limite, repetição do pedido, restauração e retenção do histórico. Ainda é necessário exercitar autenticação e revogação de regras em AVD descartável com credencial, conferir restrições de perfil e validar a linha de Opções do desenvolvedor em um sistema integrado.
+O APK de laboratório passou na inspeção de assinatura v3 e na leitura do manifesto compilado. Os 26 testes de política em Java cobrem negativas, cancelamento, tempo limite, repetição do pedido, restauração e retenção do histórico. O ensaio com credencial descartável em [50661994129](https://github.com/taldoshawn/ReignOS/actions/runs/50661994129) cobriu autenticação e remoção da negação explícita. Ainda é necessário conferir restrições de perfil e validar a linha de Opções do desenvolvedor em um sistema integrado.
 
 ## Reign Root nas Opções do desenvolvedor
 

@@ -37,6 +37,21 @@ No [fluxo virtual](https://github.com/taldoshawn/ReignOS/actions/workflows/virtu
 
 Esse reprodutor carrega as imagens em memória para inspecionar o conteúdo. Nenhuma parte dele entra no produto Android. A reprodução em aplicativo não valida o processo nativo de inicialização.
 
+[Ver a captura original no Android 15](ReignOS-AVD-Abertura.png)
+
+O AVD 35 [50661994129](https://github.com/taldoshawn/ReignOS/actions/runs/50661994129) executou o código de [0ab2402](https://github.com/taldoshawn/ReignOS/commit/0ab240220018b25cdb15adfbb7e23aa8338d7f52). O teste de reprodução decodificou os 144 PNGs do ZIP em um app descartável. A comparação de 152.064 pixels RGB no quadro 90 não encontrou diferenças. A captura mostra o aplicativo de teste depois da inicialização do AOSP. A partida da imagem integrada continua pendente.
+
+## Comparar a captura com o quadro do ZIP
+
+Extraia o artefato do AVD em uma pasta nova, sem misturar execuções. Na raiz do repositório, indique a pasta em `evidence` e rode o verificador com JDK 17 ou 21.
+
+```bash
+java -Djava.awt.headless=true scripts/BootFrameCheck.java "$evidence/bootanimation.zip" "$evidence/BootPreview.png"
+python3 scripts/avd_report.py "$evidence"
+```
+
+O [verificador](../scripts/BootFrameCheck.java) lê a posição do primeiro PNG de part1, recompõe o fundo preto e compara os 152.064 pixels RGB da área central sem redimensionar. Rejeita imagem vazia e qualquer diferença. As barras de sistema ficam fora da região de comparação. Esse teste cobre o quadro final escolhido. Ele não mede os intervalos entre quadros.
+
 ## Validar a integração
 
 Na árvore integral preparada conforme o [guia de compilação](../BUILD.md), execute `bash vendor/reign/scripts/build-product.sh virtual`. Para escolher a animação da LineageOS, use `REIGN_BOOT_ANIMATION=0 bash vendor/reign/scripts/build-product.sh virtual`. O padrão ReignOS também vale para fogos quando seus pré-requisitos forem satisfeitos.
